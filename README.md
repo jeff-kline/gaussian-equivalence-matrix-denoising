@@ -1,14 +1,14 @@
-# Gaussian equivalence for alternating spectral and entrywise denoising
+# Gaussian equivalence for extensive-rank matrix denoising
 
 Jeffery Kline
 
 **Status.** Draft for version 1.0.0, 23 December 2026. The source arguments have received AI-assisted review. Independent human expert review remains pending. No tag, archive or DOI has been issued. [Read the paper (PDF)](paper/main.pdf) · [Release record](ADMISSION.md)
 
-An algorithm for matrix denoising alternates between estimating the noise one entry at a time and estimating the signal by shrinking singular values. Both steps reuse the same observed matrix. We prove the Gaussian equivalence conjecture of He, Chen, Ma, Zhang and Yuan for every fixed number of iterations with deterministic state evolution parameters.
+He, Chen, Ma, Zhang and Yuan proposed an algorithm that estimates a signal matrix of rank proportional to its dimension from additive noise with independent, non-Gaussian entries. It alternates an entrywise estimate of the noise with a spectral estimate of the signal, and both steps reuse the same observation. They conjectured that each step behaves as if it saw Gaussian noise of a predicted variance. We prove their conjecture at every fixed iteration. The entrywise noise estimate asymptotically behaves as in a scalar Gaussian channel. The input to the spectral step has the singular value distribution of the signal plus independent Gaussian noise of the predicted variance, and the spectral estimate has the corresponding mean squared error. As in the conjecture, the signal's law is invariant under left and right orthogonal transformations. Beyond that, we assume only that its normalized singular value distribution converges in probability, with second moments, to a compactly supported law, and that the noise entries have mean zero and finite positive variance.
 
-The signal is a real rectangular matrix whose law is invariant under left and right orthogonal transformations. The aspect ratio has a positive limit. The empirical distribution of normalized singular values converges in probability, including second moments, to a compactly supported law of positive second moment. The noise is independent of the signal. Its entries are independent and identically distributed with mean zero and finite positive variance. At each step the entrywise estimator sees a scalar Gaussian channel. The spectral estimator has the same limiting input singular value distribution and mean squared error as in an independent Gaussian channel of the predicted variance.
+The proof gives a general comparison theorem. Any alternation of continuous entrywise and spectral denoisers of at most linear growth obeys the same Gaussian predictions, provided a centering condition and two orthogonality conditions hold in the Gaussian reference channels. These conditions involve only scalar and spectral calculations, so the theorem gives a way to analyze other algorithms of this kind. The key step is one graph expansion for entrywise and matrix products. It shows that the dependence built up by reusing the same observation can be replaced by an independent Gaussian matrix when computing spectral statistics.
 
-The proof gives the same comparison for continuous denoisers of at most linear growth satisfying centering and orthogonality conditions. It uses a common basis of graphs for entrywise and matrix multiplication.
+As a consequence, for the Gaussian-product model of robust principal component analysis, the three recovery regimes and the noise threshold that He et al. identified through their state evolution describe the actual iterates, with the dimension growing before the number of iterations. Throughout, the tuning parameters are deterministic.
 
 ## What is new
 

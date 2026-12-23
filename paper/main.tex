@@ -7,9 +7,9 @@
 \ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
 \definecolor{ink}{HTML}{184965}
 \usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
-\hypersetup{pdftitle={Gaussian equivalence for alternating spectral and entrywise denoising},pdfauthor={Jeffery Kline}}
+\hypersetup{pdftitle={Gaussian equivalence for extensive-rank matrix denoising},pdfauthor={Jeffery Kline}}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\color{ink}Gaussian equivalence for matrix denoising}
+\fancyhead[L]{\small\color{ink}Gaussian equivalence for extensive-rank matrix denoising}
 \fancyhead[R]{\small\color{ink}Draft}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{.3pt}
@@ -20,17 +20,17 @@
 \renewcommand{\labelitemi}{$\bullet$}
 \raggedbottom
 \clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
-\title{\vspace{-1.8em}\bfseries Gaussian equivalence for alternating\\ spectral and entrywise denoising}
+\title{\vspace{-1.8em}\bfseries Gaussian equivalence for extensive-rank\\ matrix denoising}
 \author{Jeffery Kline}
 \date{December 23, 2026\\[3pt]\small Working draft, not for circulation.}
 \begin{document}
 \maketitle
 \begin{abstract}
-An algorithm for matrix denoising alternates between estimating the noise one entry at a time and estimating the signal by shrinking singular values. Both steps reuse the same observed matrix. We prove the Gaussian equivalence conjecture of He, Chen, Ma, Zhang and Yuan for every fixed number of iterations with deterministic state evolution parameters.
+He, Chen, Ma, Zhang and Yuan proposed an algorithm that estimates a signal matrix of rank proportional to its dimension from additive noise with independent, non-Gaussian entries. It alternates an entrywise estimate of the noise with a spectral estimate of the signal, and both steps reuse the same observation. They conjectured that each step behaves as if it saw Gaussian noise of a predicted variance. We prove their conjecture at every fixed iteration. The entrywise noise estimate asymptotically behaves as in a scalar Gaussian channel. The input to the spectral step has the singular value distribution of the signal plus independent Gaussian noise of the predicted variance, and the spectral estimate has the corresponding mean squared error. As in the conjecture, the signal's law is invariant under left and right orthogonal transformations. Beyond that, we assume only that its normalized singular value distribution converges in probability, with second moments, to a compactly supported law, and that the noise entries have mean zero and finite positive variance.
 
-The signal is a real rectangular matrix whose law is invariant under left and right orthogonal transformations. The aspect ratio has a positive limit. The empirical distribution of normalized singular values converges in probability, including second moments, to a compactly supported law of positive second moment. The noise is independent of the signal. Its entries are independent and identically distributed with mean zero and finite positive variance. At each step the entrywise estimator sees a scalar Gaussian channel. The spectral estimator has the same limiting input singular value distribution and mean squared error as in an independent Gaussian channel of the predicted variance.
+The proof gives a general comparison theorem. Any alternation of continuous entrywise and spectral denoisers of at most linear growth obeys the same Gaussian predictions, provided a centering condition and two orthogonality conditions hold in the Gaussian reference channels. These conditions involve only scalar and spectral calculations, so the theorem gives a way to analyze other algorithms of this kind. The key step is one graph expansion for entrywise and matrix products. It shows that the dependence built up by reusing the same observation can be replaced by an independent Gaussian matrix when computing spectral statistics.
 
-The proof gives the same comparison for continuous denoisers of at most linear growth satisfying centering and orthogonality conditions. It uses a common basis of graphs for entrywise and matrix multiplication.
+As a consequence, for the Gaussian-product model of robust principal component analysis, the three recovery regimes and the noise threshold that He et al. identified through their state evolution describe the actual iterates, with the dimension growing before the number of iterations. Throughout, the tuning parameters are deterministic.
 \end{abstract}
 \section{Introduction}
 Suppose that a matrix is the sum of a signal and a noise matrix. The signal may have rank proportional to its dimension. Its singular values carry information that is hard to use one entry at a time. In contrast, when the noise is sparse, a single large entry can be informative about the noise. He, Chen, Ma, Zhang and Yuan~\cite{He} proposed alternating the two kinds of estimation. After estimating one component, their algorithm subtracts a corrected estimate from the original observation and uses the residual to estimate the other component.
@@ -441,7 +441,7 @@ By Corollary~\ref{cor:pca}, for fixed $t$ we have $U_{n,t}\to u_t=\max\{r_t/p_s,
 The three regimes and threshold formula are due to He et al. The implication for the actual iterates uses our fixed-time comparison. The conclusion gives no uniform estimate along a prescribed sequence of growing iteration counts, no finite-sample exact recovery guarantee, and no lower bound for other algorithms. Empirical tuning, including estimation of the correction coefficients by Stein's unbiased risk estimate, is outside the theorem.
 
 \section*{Role of AI}
-AI assisted the derivations, the literature search and the exposition under the author's direction. Process-separated AI reviews checked the underlying proofs. No independent human expert has examined them. The accompanying review record describes the scope of the checks. The proofs require no computational certificates.
+AI assisted the derivations, the literature search and the exposition under the author's direction. Process-separated AI reviews checked the proofs; they are not independent expert peer review, and no independent human expert has examined the proofs. The release repository records the sources, the reviews and their dispositions.
 \begin{thebibliography}{99}
 \small
 \bibitem{BH} Denis Bernard and Ludwig Hruza. Structured random matrices and cyclic cumulants: A free probability approach. \href{https://arxiv.org/abs/2309.14315}{arXiv:2309.14315} (2023).
