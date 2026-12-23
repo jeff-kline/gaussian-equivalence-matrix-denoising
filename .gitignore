@@ -1,0 +1,6 @@
+private/
+build/
+.DS_Store
+*.aux
+*.log
+*.out

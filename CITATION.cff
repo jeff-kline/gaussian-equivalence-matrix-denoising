@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Private draft. The repository address is proposed. Please wait for the archived version before citing."
+title: "Gaussian equivalence for alternating spectral and entrywise denoising"
+type: software
+version: "1.0.0"
+repository-code: "https://github.com/jeff-kline/gaussian-equivalence-matrix-denoising"
+authors:
+  - family-names: Kline
+    given-names: Jeffery
+license: GPL-3.0-only
+keywords:
+  - random matrices
+  - Gaussian equivalence
+  - matrix denoising
+  - approximate message passing
+  - robust principal component analysis
