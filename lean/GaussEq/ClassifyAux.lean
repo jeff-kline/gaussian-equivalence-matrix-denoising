@@ -51,7 +51,6 @@ theorem conn_parallel {A B : TTG} (hne : A.s ≠ A.t) (hA : Conn A) (hB : Conn B
     have e2 : parallelRightHom A B hne w = Sum.inr ⟨w, hw⟩ := by
       change parallelRight A B w = _
       rw [parallelRight, dite_eq_right hw.1, dite_eq_right hw.2]
-      rfl
     rw [e1, e2] at h2
     exact h2
 
