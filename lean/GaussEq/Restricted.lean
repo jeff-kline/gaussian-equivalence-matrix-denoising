@@ -42,11 +42,21 @@ end
 
 /-- **R1.** Restricted letters are letters. -/
 theorem IsLetterR.toIsLetter {X : TTG} (h : IsLetterR X) : IsLetter X := by
-  sorry
+  refine IsLetterR.rec (motive_1 := fun X _ => IsLetter X) (motive_2 := fun X _ => IsFactor X)
+    (motive_3 := fun X _ _ => IsWord X) ?_ ?_ ?_ ?_ ?_ h
+  · exact IsLetter.edge
+  · intro F G Fs _ _ _ _ ihF ihG ihFs
+    exact IsLetter.bundle F G Fs ihF ihG ihFs
+  · exact IsFactor.edge
+  · intro X _ _ _ _ ih
+    exact IsFactor.word X ih
+  · intro L Ls _ _ ihL ihLs
+    exact IsWord.mk L Ls ihL ihLs
 
 /-- **R2.** Restricted words are words. -/
 theorem IsWordR.toIsWord {X : TTG} {n : ℕ} (h : IsWordR X n) : IsWord X := by
-  sorry
+  cases h with
+  | mk L Ls hL hLs => exact IsWord.mk L Ls hL.toIsLetter fun Y hY => (hLs Y hY).toIsLetter
 
 end GaussEq
 

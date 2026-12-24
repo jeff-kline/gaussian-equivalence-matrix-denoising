@@ -58,7 +58,26 @@ end Overlap
 theorem Overlap.exists_survivor {C : Type} {B P : TTG} {n : ℕ} (hB : IsLetterR B) (hP : IsWordR P n)
     (O : Overlap B P) (cB : Coloring C B) (cP : Coloring C P) :
     ∃ v, O.Survives cB cP v := by
-  sorry
+  by_contra h
+  have hdis : ∀ v, (O.σ v).isSome → O.Disappears cB cP v := fun v hv =>
+    by_contra fun hn => h ⟨v, hv, hn⟩
+  -- Sharedness propagates along walks of `B`, since every edge at a disappearing vertex pairs.
+  have key : ∀ {x y : B.V}, B.G.Walk x y → (O.σ x).isSome → (O.σ y).isSome := by
+    intro x y p
+    induction p with
+    | nil => exact id
+    | cons hadj _ ih =>
+      intro hx
+      apply ih
+      obtain ⟨_, _, _, _, hb, _⟩ := hdis _ hx
+      obtain ⟨_, _, _, _, hb', _⟩ := hb _ hadj
+      rw [hb']
+      rfl
+  obtain ⟨p⟩ := hB.toIsLetter.good.reach.symm
+  have ht : (O.σ B.t).isSome := by
+    rw [O.join]
+    rfl
+  exact (hdis _ (key p ht)).1 rfl
 
 end GaussEq
 
