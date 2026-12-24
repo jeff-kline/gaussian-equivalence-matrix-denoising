@@ -5,7 +5,7 @@
 | Gate | Status | Evidence and next check |
 |---|---|---|
 | P1. Prior work | PARTIAL | [Search record](audit/P1-SEARCH-LOG.md), Section 8 and Table 1 of the paper. GitHub code searches for arXiv:2611.29179 on 23 December 2026 returned only paper feeds and a catalogue; none of the logged GitHub searches found a proof. Rescan within 7 days before the tag. |
-| A1. Claims and evidence | PARTIAL | [Examinations and checks](audit/exams/README.md). The author approved the title and abstract on 23 December 2026 (abstract amended the same day to add "of positive second moment"). A cold check of the final README and changed passages remains before the candidate freeze. |
+| A1. Claims and evidence | PARTIAL | [Examinations and checks](audit/exams/README.md). The author approved the title on 23 December 2026 and the current abstract later the same day, replacing an earlier approved version. A final cold claims check covered the README and records; the new abstract has its own cold check. |
 | R1. Release and stewardship | PARTIAL | Local TeX, PDF, license, citation metadata, build instructions and correction policy. No public repository, tag, archive, verified DOI or site entry. |
 
 **Obstacle.** He et al. state the Gaussian equivalence as Conjecture 1 and note that the conditioning arguments for approximate message passing do not apply directly (arXiv:2611.29179, Remark 1). **Reach.** Theorem 2 allows continuous denoisers beyond He et al.'s; no application of it to other denoisers is checked in this release. Corollary 3 combines Theorem 1 with He et al.'s Theorem 1 to transfer their recovery regimes to the actual iterates.
