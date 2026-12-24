@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | P1 · Prior work and attribution | PARTIAL, as for version 1.0.0. The rescan of 24 December 2026 found no proof or claimed proof of He et al.'s Conjecture 1 (the Semantic Scholar citation search was rate-limited and is logged as not performed). It found three earlier Lean formalizations of nearby material, which the formalization here does not use; the README and the paper now credit them. | [Rescan report](audit/reports/p1-rescan-v1.1.0-2026-12-24.md) |
 | A1 · Claims and verification | PASS: the third round of the cold check of every sentence that mentions Lean found no must-fix item; its two should-fix items were resolved ([report](audit/lean-prose-check.md)) | Statement-fidelity audits of the Lean statements at three stages: [R1](audit/lean-fidelity-R1.md), [R2](audit/lean-fidelity-R2.md), [R3](audit/lean-fidelity-R3.md). Cold check of the sentences on Lean: [report](audit/lean-prose-check.md). |
-| R1 · Reproduction and archive | pending: candidate commit and its CI run | `make lean` and the pinned axiom report `evidence/lean-axioms.txt`; see [Verification](VERIFICATION.md). |
+| R1 · Reproduction and archive | pending: tag, archive and DOI. The candidate commit d7d086e passed the strict Lean CI, [run 51570047159](https://github.com/jeff-kline/gaussian-equivalence-matrix-denoising/actions/runs/51570047159): no warnings, no `sorry`, 25 axiom-report lines with only the standard axioms, and a report byte-identical to `evidence/lean-axioms.txt`. Two builds of the paper, also from a clean `git archive` extraction, gave identical PDFs. | `make lean` and the pinned axiom report `evidence/lean-axioms.txt`; see [Verification](VERIFICATION.md). |
 
 ## Version 1.0.0
 
