@@ -331,6 +331,17 @@ theorem decomposition_unique {L L' : TTG} {Ls Ls' : List TTG}
       obtain ⟨h1, h2⟩ := ih hM hrest hM' hrest' eB
       exact ⟨hA, List.Forall₂.cons h1 h2⟩
 
+/-- **G2c'.** A terminal-preserving isomorphism of words splits compatibly: it restricts to an isomorphism
+of the first letters on the left part and of the remaining words on the right part. Iterated, an
+isomorphism (in particular an automorphism) of a word acts separately on each letter, as the paper uses
+for `a(word) = ∏ a(letter)`. -/
+theorem iso_split_compatible {A B A' B' : TTG} (hA : IsLetter A) (hB : IsWord B) (hA' : IsLetter A')
+    (hB' : IsWord B') (e : TTG.Iso (series A B) (series A' B')) :
+    ∃ (ψ : TTG.Iso A A') (χ : TTG.Iso B B'),
+      (∀ a, e.φ (Sum.inl a) = Sum.inl (ψ.φ a)) ∧
+      ∀ b, e.φ (seriesRight A B b) = seriesRight A' B' (χ.φ b) := by
+  sorry
+
 end GaussEq
 
 end
