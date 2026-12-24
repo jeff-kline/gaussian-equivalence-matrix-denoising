@@ -192,9 +192,9 @@ theorem IsWordR.long {X : TTG} {n : ℕ} (h : IsWordR X n) (hn : 2 ≤ n) :
       have hM := (hLs M List.mem_cons_self).toIsLetter
       have hrest : ∀ Y ∈ rest, IsLetter Y := fun Y hY =>
         (hLs Y (List.mem_cons_of_mem _ hY)).toIsLetter
-      exact series_long hL'.good hL'.conn
+      exact series_long hL'.good hL'.econn
         (good_seriesList rest M hM.good fun Y hY => (hrest Y hY).good)
-        (econn_seriesList rest M hM.econn fun Y hY => (hrest Y hY).conn)
+        (econn_seriesList rest M hM.econn fun Y hY => (hrest Y hY).econn)
 
 theorem IsFactorR.good {X : TTG} (h : IsFactorR X) : Good X := by
   cases h with
