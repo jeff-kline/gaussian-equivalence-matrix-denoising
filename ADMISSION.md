@@ -1,6 +1,18 @@
 # Release record
 
-**Current verdict: ADMITTED.** Version 1.0.0, 23 December 2026 (Chicago). Jeffery Kline. Admission is a release decision, not peer review or a certificate of correctness. Independent human expert review remains outstanding.
+**Current verdict: ADMITTED for version 1.0.0.** Version 1.1.0 is a release candidate and is not yet admitted. Version 1.0.0 was admitted 23 December 2026 (Chicago). Jeffery Kline. Admission is a release decision, not peer review or a certificate of correctness. Independent human expert review remains outstanding.
+
+## Version 1.1.0 (release candidate)
+
+24 December 2026. Version 1.1.0 adds a Lean 4 formalization with Mathlib in `lean/` of parts of the proofs. No theorem, proof or other mathematical statement of the paper changed. The author's dated approvals of the new sentences on the formalization (the abstract sentence, the README table and its bullets, the "Formal verification" bullet of *What is new*, the paper's *Formal verification* section and the credit to earlier formalizations) are in [audit/approved-prose-2026-12-24.md](audit/approved-prose-2026-12-24.md).
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| P1 · Prior work and attribution | PARTIAL, as for version 1.0.0. The rescan of 24 December 2026 found no proof or claimed proof of He et al.'s Conjecture 1 (the Semantic Scholar citation search was rate-limited and is logged as not performed). It found three earlier Lean formalizations of nearby material, which the formalization here does not use; the README and the paper now credit them. | [Rescan report](audit/reports/p1-rescan-v1.1.0-2026-12-24.md) |
+| A1 · Claims and verification | PASS: the third round of the cold check of every sentence that mentions Lean found no must-fix item; its two should-fix items were resolved ([report](audit/lean-prose-check.md)) | Statement-fidelity audits of the Lean statements at three stages: [R1](audit/lean-fidelity-R1.md), [R2](audit/lean-fidelity-R2.md), [R3](audit/lean-fidelity-R3.md). Cold check of the sentences on Lean: [report](audit/lean-prose-check.md). |
+| R1 · Reproduction and archive | pending: candidate commit and its CI run | `make lean` and the pinned axiom report `evidence/lean-axioms.txt`; see [Verification](VERIFICATION.md). |
+
+## Version 1.0.0
 
 This is the record for version 1.0.0 of *Gaussian equivalence for extensive-rank matrix denoising*. The repository is public at github.com/jeff-kline/gaussian-equivalence-matrix-denoising and controlled by the author. The author's dated approvals of the title, the abstract (also the README introduction) and the About line are in [audit/approved-prose-2026-12-23.md](audit/approved-prose-2026-12-23.md). The release standard is [A Public Standard for This Work](https://jeff-kline.github.io/posts/research-program/index.html).
 

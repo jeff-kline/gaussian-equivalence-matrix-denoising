@@ -10,7 +10,7 @@
 \hypersetup{pdftitle={Gaussian equivalence for extensive-rank matrix denoising},pdfauthor={Jeffery Kline}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Gaussian equivalence for extensive-rank matrix denoising}
-\fancyhead[R]{\small\color{ink}Version 1.0.0}
+\fancyhead[R]{\small\color{ink}Version 1.1.0}
 \fancyfoot[C]{\small\thepage}
 \renewcommand{\headrulewidth}{.3pt}
 \newtheorem{theorem}{Theorem}
@@ -19,17 +19,18 @@
 \setlength{\emergencystretch}{2em}
 \renewcommand{\labelitemi}{$\bullet$}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\makeatletter\newcommand{\inlinetable}{\def\@captype{table}}\makeatother
 \raggedbottom
 \clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
 \title{\vspace{-1.8em}\bfseries Gaussian equivalence for extensive-rank\\ matrix denoising}
 \author{Jeffery Kline}
-\date{December 23, 2026\\[3pt]\small Version 1.0.0\quad\href{https://doi.org/10.5281/zenodo.25587258}{doi:10.5281/zenodo.25587258}}
+\date{December 24, 2026\\[3pt]\small Version 1.1.0}
 \begin{document}
 \maketitle
 \begin{abstract}
 Iterative algorithms that estimate a matrix from noisy data are often analyzed by assuming that, at every step, the remaining noise is Gaussian and independent of the quantity being estimated. He, Chen, Ma, Zhang and Yuan conjectured that this prediction is exact in the limit for their algorithm for denoising a signal matrix of rank proportional to its dimension, even though the noise entries need not be Gaussian and every step reuses the same observation. We prove their conjecture. At every fixed iteration, and with deterministic tuning parameters, each step of the algorithm behaves as if it saw independent Gaussian noise of the variance predicted by their state evolution: the entrywise step acts as a scalar Gaussian channel, the input of the spectral step has the singular value distribution of the signal plus independent Gaussian noise, and the spectral estimate attains the predicted mean squared error. As in the conjecture, the signal's law is invariant under left and right orthogonal transformations. Beyond that, we assume only that the signal and the noise are independent and the two dimensions grow proportionally, that the signal's normalized singular value distribution converges in probability, with second moments, to a compactly supported law of positive second moment, and that the noise entries are independent and identically distributed with mean zero and finite positive variance.
 
-The proof gives a general comparison theorem: any alternation of continuous entrywise and spectral denoisers of at most linear growth, with the spectral ones vanishing at zero, obeys the same Gaussian predictions at every step whose predicted variances are positive, provided three conditions hold that involve only scalar and spectral Gaussian calculations. Its key step is a graph expansion showing that, in spectral statistics, the dependence created by reusing the observation can be replaced by an independent Gaussian matrix. As a consequence, for robust principal component analysis with a Gaussian-product signal and Bernoulli--Gaussian noise, and under the hypotheses of He et al.'s theorem, the recovery regimes and noise-to-signal threshold that they derived from their state evolution hold for the actual iterates, with the dimension growing before the number of iterations.
+The proof gives a general comparison theorem: any alternation of continuous entrywise and spectral denoisers of at most linear growth, with the spectral ones vanishing at zero, obeys the same Gaussian predictions at every step whose predicted variances are positive, provided three conditions hold that involve only scalar and spectral Gaussian calculations. Its key step is a graph expansion showing that, in spectral statistics, the dependence created by reusing the observation can be replaced by an independent Gaussian matrix. As a consequence, for robust principal component analysis with a Gaussian-product signal and Bernoulli--Gaussian noise, and under the hypotheses of He et al.'s theorem, the recovery regimes and noise-to-signal threshold that they derived from their state evolution hold for the actual iterates, with the dimension growing before the number of iterations. Parts of the proofs are formalized in Lean 4: the classification of leading overlap patterns behind the two multiplication rules of the graph expansion, and several algebraic and analytic steps of the other proofs.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -563,6 +564,26 @@ Traffic distributions~\cite{Male} provide another framework for products indexed
 
 \paragraph{Open questions.}
 \emph{Growing depth.} The completion argument carries no rate, so our comparison gives no estimate when the number of iterations grows with the dimension. \emph{Data-driven tuning.} Some of He et al.'s experiments estimate the correction coefficients from data, with Stein's unbiased risk estimate for the spectral step~\cite[Section V]{He}; the parameters in our theorems are deterministic. \emph{Optimality.} We compute the risk of the specified denoisers in the reference channels and make no claim that the iteration is optimal among all estimators.
+
+\section*{Formal verification}
+The release repository contains a Lean~4 formalization with Mathlib (directory \texttt{lean/}). Its build compiles every Lean file in it; the source contains no unproved statement; and every formal proof uses only Lean's standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Table~\ref{tab:lean} lists its coverage; the repository's README names the formal declarations.
+
+\begin{center}\small\inlinetable
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{>{\raggedright}p{.3\textwidth}>{\raggedright}p{.12\textwidth}>{\raggedright\arraybackslash}p{.5\textwidth}}
+\hline
+Result & Proof in the paper & Formalized in Lean~4\\
+\hline
+Theorem~\ref{thm:he} (Gaussian equivalence) & yes & partial: the correction algebra, the regularity of the posterior mean and two steps of the positivity argument (see the README)\\
+Theorem~\ref{thm:general} (comparison theorem) & yes & no\\
+Corollary~\ref{cor:pca} (robust PCA; part (b) uses He et al.'s Theorem~1) & yes & partial: the hypothesis algebra, the sequential-limit criterion and, for part (a), the correction algebra (see the README)\\
+Theorem~\ref{thm:rules} (multiplication rules) & yes & partial: the structure of letters and words and the classification of leading overlap patterns behind rules (i) and (ii) (see the README)\\
+\hline
+\end{tabular}
+\caption{Coverage of the Lean formalization.}\label{tab:lean}
+\end{center}
+
+Lean formalizations of nearby material already existed and were not used: the TauCeti project proves continuity of the Gaussian posterior-mean denoiser for priors with finite first moment, and Google DeepMind's formal-papers repositories formalize the work of Jones and Pesenti~\cite{JP} and define series and parallel composition of two-terminal multigraphs.
 
 \section*{Role of AI}
 AI assisted the derivations, the literature search and the exposition under the author's direction. Process-separated AI reviews checked the proofs; they are not independent expert peer review, and no independent human expert has examined the proofs. The release repository records the sources, the reviews and their dispositions.

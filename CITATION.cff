@@ -2,18 +2,13 @@ cff-version: 1.2.0
 message: "Please cite the version DOI of the release you use."
 title: "Gaussian equivalence for extensive-rank matrix denoising"
 type: software
-version: "1.0.0"
+version: "1.1.0"
 repository-code: "https://github.com/jeff-kline/gaussian-equivalence-matrix-denoising"
 authors:
   - family-names: Kline
     given-names: Jeffery
 license: GPL-3.0-only
-date-released: 2026-12-23
-doi: "10.5281/zenodo.25587258"
 identifiers:
-  - type: doi
-    value: "10.5281/zenodo.25587258"
-    description: "Version 1.0.0"
   - type: doi
     value: "10.5281/zenodo.25587257"
     description: "All versions"
