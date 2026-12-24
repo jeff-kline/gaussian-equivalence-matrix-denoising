@@ -150,7 +150,7 @@ theorem separating_iff_join (L : TTG) (Ls : List TTG) (hL : IsLetter L)
     have hrest : ∀ X ∈ rest, IsLetter X := fun X hX => hLs X (List.mem_cons_of_mem _ hX)
     refine (series_separating_iff hL.good
       (good_seriesList rest M hM.good fun X hX => (hrest X hX).good) hL.not_separates v).trans ?_
-    simp only [joins, Set.mem_insert_iff, Set.mem_image]
+    simp only [joins]
     exact or_congr Iff.rfl (exists_congr fun w => and_congr (ih M hM hrest w) Iff.rfl)
 
 end GaussEq
