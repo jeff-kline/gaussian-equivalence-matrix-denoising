@@ -14,9 +14,13 @@ or a vertex identified with `y = P.t`), which is kept fixed.
 
 The counting bound gives each overlap pattern the order `n^{1+h-c}`, with `c` shared and `h`
 disappearing vertices. The paper's first step is that at least one shared vertex survives, so
-`h ≤ c - 1`; this file states that step (G3a). The classification of the patterns with exactly one
-survivor (G3b: concatenation, or cancellation of a whole letter against the reversed first letter of
-`P`) is the next rung.
+`h ≤ c - 1`; this file states that step (G3a). `GaussEq.Classify` classifies the patterns with exactly
+one survivor (G3b).
+
+Two simplifications, neither of which affects statements about all overlaps: vertex types are omitted,
+so more patterns are allowed than in the paper; and every eligible shared edge is paired, which is the
+term of the expansion relevant to survivors (a kept shared edge makes both its endpoints survive).
+They would matter for counting patterns, which is not formalized.
 -/
 
 @[expose] public section

@@ -15,3 +15,7 @@ import GaussEq
 #print axioms GaussEq.IsWordR.toIsWord
 #print axioms GaussEq.first_letter_recovered
 #print axioms GaussEq.Overlap.exists_survivor
+#print axioms GaussEq.Overlap.unique_survivor
+#print axioms GaussEq.Overlap.concatenation_unique_survivor
+#print axioms GaussEq.Overlap.cancellation_unique_survivor
+#print axioms GaussEq.decomposition_unique
