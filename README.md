@@ -12,18 +12,43 @@ As a consequence, for the Gaussian-product model of robust principal component a
 
 ## What is new
 
-For a positive limiting aspect ratio at most one and positive signal power, the paper proves all three limits of [He et al., Conjecture 1](https://arxiv.org/pdf/2611.29179#page=3). The two distributional limits are in Wasserstein distance of order two. The risk limit is in probability and uses the explicit expression in their equation (8). Identifying a limit of expectations also requires a tail condition.
+He, Chen, Ma, Zhang and Yuan ([arXiv:2611.29179](https://arxiv.org/abs/2611.29179)) studied an alternation of entrywise and spectral denoising for direct observations, a construction that He, Ma and Yuan had developed for compressive robust PCA. They analyzed it by a state evolution and stated as their Conjecture 1 that each step behaves as in an independent Gaussian channel. They noted that the conditioning arguments behind state evolution for approximate message passing do not apply directly. Diagram expansions of iterative algorithms, due to Jones and Pesenti and to Gorini, Jones, Kunisky and Pesenti, give Gaussian limits for first-order methods whose state is a vector.
 
-The general comparison theorem permits changes to both denoisers. Its proof treats two operations on the same random matrix. An entrywise product pairs whole factors at a cell. Matrix multiplication can cancel a matching first factor in reverse order. These two rules let a reader check an iteration by computing scalar projections and Gaussian reference risks. The paper applies the result to a product of two Gaussian matrices with sparse Bernoulli–Gaussian corruption. Under the hypotheses of He et al.'s deterministic recovery criterion, their three regimes carry over to these iterates with dimension taken to infinity before the iteration count.
+The paper contributes the following.
 
-## Credit and limits
+- **He et al.'s conjecture (principal result, Theorem 1).** For their recursion with deterministic parameters, at every fixed iteration: the joint empirical law of the noise, the entrywise input and the corrected entrywise estimate converges in $W_2$ to that of a scalar Gaussian channel; the singular value distribution of the spectral input converges in $W_2$ to that of the signal plus independent Gaussian noise of the predicted variance; and the spectral estimate's normalized squared error converges to the risk in He et al.'s equation (8). The signal is bi-orthogonally invariant, with normalized singular value law converging in probability, with second moments, to a compactly supported law of positive second moment. The noise has i.i.d. entries with mean zero and finite positive variance.
+- **A comparison theorem (Theorem 2).** The same three comparisons hold for alternations of continuous entrywise and spectral maps of at most linear growth, provided a centering condition and two orthogonality conditions hold in the Gaussian reference channels. No operator-norm bound on the iterates is assumed.
+- **Robust PCA (Corollary 3).** For the Gaussian-product signal with Bernoulli–Gaussian noise, the three recovery regimes and the noise threshold that He et al. derived from their state evolution hold for the actual iterates, with the dimension growing before the number of iterations.
+- **The tool (Theorem 4).** Two multiplication rules for one graph basis of rectangular arrays: entrywise products of long paths follow the Hermite recurrence, and a matrix product by a letter (a single edge or a bundle of parallel paths) extends a path and cancels only an exactly reversed first letter. Section 4 works the first feedback cycle of a cubic iteration in this language.
 
-He, Chen, Ma, Zhang and Yuan gave the iteration, the conjecture and the state evolution. Earlier work on graph polynomials, message passing and rotationally invariant estimation is discussed in the introduction and the [search record](audit/P1-SEARCH-LOG.md). Priority remains subject to the limits of those searches.
+The following are not new.
 
-The theorem concerns fixed depth and deterministic parameters. It gives no guarantee for parameters fitted from the data, for growing depth or for optimality in the non-Gaussian observation model.
+- The iteration, its state evolution, the recovery regimes and the threshold formula are He et al.'s. The spectral shrinker and its risk come from Troiani et al.; Section 6 derives the risk directly without any optimality property.
+- Rule (i) of Theorem 4 parallels Jones and Pesenti's Hermite description of tree diagrams (their Theorem 4.11), and rule (ii) for single edges parallels the walk expansion in the proof of Gorini, Jones, Kunisky and Pesenti's Lemma 6.23. What we did not find in those papers is the matrix rule for bundles of parallel paths, the replacement of one noise direction by an independent Gaussian matrix in spectral calculations, and the mean-square completion to continuous maps.
 
-## Reading and checking
+These statements are bounded by the sources we searched. Table 1 of the paper compares the closest results we found; the [prior-work record](audit/P1-SEARCH-LOG.md) lists the searches.
 
-The [source](paper/main.tex) and all proof sections are included. Run `make` with pdfLaTeX and `make check` for file integrity. [Review record](audit/REVIEW.md) · [Corrections](CORRECTIONS.md) · [License](LICENSE).
+## Earlier work
 
-AI assisted the derivations, literature search, checking and exposition under the author's direction. Model agreement does not establish correctness. See the review record for the limits of each check.
+Universality of state evolution for approximate message passing is known for structured and independent-entry matrices (Dudeja, Lu and Sen; Wang, Zhong and Fan; Lovig, Wang and Fan, the last with spectral maps), and for rank-one quadratic sensing with a matrix state (Nguyen, Lu and Sen). Speicher and Wendel prove a Gaussian equivalence for entrywise polynomials of orthogonally invariant matrices. In those settings the random matrix multiplies the iterate; here the noise is added to the signal and enters every step inside the entrywise and singular value maps. The full credit, with section and theorem numbers, is in Sections 1 and 8 of the paper.
+
+## Paper
+
+[Read the paper](paper/main.pdf) or [inspect the TeX source](paper/main.tex). Build it with `make`.
+
+- Section 1 states the results and the difficulty, and Section 2 states Theorems 1 and 2 and Corollary 3.
+- Section 3 proves the multiplication rules (Theorem 4), and Section 4 works through the first feedback cycle.
+- Section 5 proves Theorem 2, and Section 6 computes the Gaussian reference channels and proves Theorem 1.
+- Section 7 proves Corollary 3, and Section 8 compares related work and lists open questions.
+
+No result depends on a numerical computation, and there is no formalization. The proofs were checked by process-separated AI reviews; independent human expert review is pending. See the [release record](ADMISSION.md).
+
+Jeffery Kline directed the work and used AI in deriving, checking and writing it.
+
+## Citation
+
+Jeffery Kline, *Gaussian equivalence for extensive-rank matrix denoising*, version 1.0.0. The version DOI will be added when the archive is published. See the [citation metadata](CITATION.cff) and [correction policy](CORRECTIONS.md).
+
+## License
+
+The paper and its source are available under GPL-3.0-only. [License](LICENSE) · [Citation metadata](CITATION.cff) · [Corrections and versions](CORRECTIONS.md)
