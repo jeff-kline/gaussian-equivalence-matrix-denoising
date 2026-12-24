@@ -1,6 +1,6 @@
 \documentclass[11pt,letterpaper]{article}
 \usepackage[hmargin=.94in,top=.86in,bottom=.85in,headheight=14pt,headsep=16pt,footskip=28pt]{geometry}
-\usepackage{amsmath,amssymb,amsthm,fancyhdr,xcolor,tikz}
+\usepackage{amsmath,amssymb,amsthm,fancyhdr,xcolor,tikz,array,booktabs}
 \usepackage[expansion=false]{microtype}
 \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
 \ifdefined\pdftrailerid\pdftrailerid{}\fi
@@ -18,6 +18,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \setlength{\emergencystretch}{2em}
 \renewcommand{\labelitemi}{$\bullet$}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \raggedbottom
 \clubpenalty=9000\widowpenalty=9000\displaywidowpenalty=9000
 \title{\vspace{-1.8em}\bfseries Gaussian equivalence for extensive-rank\\ matrix denoising}
@@ -32,27 +33,26 @@ The proof gives a general comparison theorem. Any alternation of continuous entr
 
 As a consequence, for the Gaussian-product model of robust principal component analysis, the three recovery regimes and the noise threshold that He et al. identified through their state evolution describe the actual iterates, with the dimension growing before the number of iterations. Throughout, the tuning parameters are deterministic.
 \end{abstract}
-\section{Introduction}
-Suppose that a matrix is the sum of a signal and a noise matrix. The signal may have rank proportional to its dimension. Its singular values carry information that is hard to use one entry at a time. In contrast, when the noise is sparse, a single large entry can be informative about the noise. He, Chen, Ma, Zhang and Yuan~\cite{He} proposed alternating the two kinds of estimation. After estimating one component, their algorithm subtracts a corrected estimate from the original observation and uses the residual to estimate the other component.
 
-At the first step the noise is independent of the signal. At the next visit to the same step the residual already depends on both matrices. A Gaussian approximation for a single entry does not by itself identify the singular value distribution, and the singular values alone do not determine the error of the estimate. The conjecture in~\cite{He} predicts all three quantities at every fixed iteration.
+\section{Introduction}\label{sec:intro}
+Suppose that a matrix $Y=L+S$ is the sum of a signal $L$ and a noise matrix $S$. The signal may have rank proportional to its dimension. Its singular values carry information that is hard to use one entry at a time. In contrast, when the noise is sparse, a single large entry can be informative about the noise. He, Chen, Ma, Zhang and Yuan~\cite{He} proposed alternating the two kinds of estimation: a scalar posterior mean applied to each entry estimates the noise, and shrinking singular values estimates the signal. After estimating one component, their algorithm subtracts a corrected estimate from the original observation $Y$ and uses the residual to estimate the other component.
 
-\paragraph{Contribution.}
-Theorem~\ref{thm:he} proves this prediction for their deterministic recursion. Theorem~\ref{thm:general} gives a way to change the denoisers. It requires only a scalar centering condition and two orthogonality calculations on the reference channels, in addition to continuity and growth bounds. Section~7 applies the result to a product of Gaussian matrices corrupted by sparse noise. We do not address the optimality of the algorithm among all estimators.
+He et al.\ analyzed the iteration through a state evolution: two scalar recursions for the noise variances that each step would face if its input noise were Gaussian and independent of the quantity being estimated. They conjectured~\cite[Conjecture~1]{He} that at every fixed iteration the entries of the entrywise step behave as in a scalar Gaussian channel, the input to the spectral step has the singular values of the signal plus independent Gaussian noise of the predicted variance, and the spectral estimate has the predicted mean squared error. They noted that the Gaussian conditioning arguments behind state evolution for approximate message passing do not apply directly~\cite[Remark~1]{He}.
 
-\paragraph{Why reuse is possible.}
-Our proof keeps both matrix indices in an expansion indexed by graphs. A graph that represents several parallel factors at a cell behaves as one indivisible factor in a matrix product. The cancellation rule in Lemma~\ref{lem:rules} explains why. Only a whole matching factor at the beginning of the adjacent product can cancel at leading order. This allows us to change one direction of the expansion into an independent Gaussian matrix for the purpose of computing limits of spectral statistics. Inside that direction the individual entries can still depend on the entire previous computation. The passage from polynomials to continuous functions in Section~5 takes place one operation at a time.
+\paragraph{Results.}
+Theorem~\ref{thm:he} proves the three statements for their recursion with deterministic parameters. Theorem~\ref{thm:general}, the general result behind it, allows continuous entrywise and spectral maps of at most linear growth subject to a centering condition and two orthogonality conditions checked in Gaussian reference channels. Corollary~\ref{cor:pca} shows that the recovery regimes and noise threshold that He et al.\ derived for robust principal component analysis describe the actual iterates, when the dimension grows before the number of iterations. All results concern a fixed number of iterations with deterministic tuning parameters, and we do not address the optimality of the algorithm among all estimators.
 
-\subsection{Related work}
-He et al.~\cite{He} gave the iteration, the channel recursion and the conjecture. Their earlier compressive model~\cite{HMY} includes a linear sensing step and uses channel assumptions. The Gaussian reference shrinker and risk formula originate in work of Troiani et al.~\cite{Troiani}. See also Pourkamali and Macris~\cite{PM}. Section~6 derives the overlaps and risk for the specified shrinker directly. An equality with the infimum risk over all measurable estimators is unnecessary here.
+\paragraph{Why reuse of the observation is the difficulty.}
+At the first entrywise step the input is $S+L$, and $L$ is independent of $S$. After one spectral step the signal error depends on every entry of $S$, and the next entrywise step applies a nonlinear function to $S_{ij}$ and to an array that already depends on $S_{ij}$ and on all other entries. The noise passed to the following spectral step is correlated with $S$ and with the earlier noise estimates (Section~\ref{sec:example}), so it is not fresh noise. Moreover, a Gaussian approximation for one entry does not identify the singular value distribution, and the singular values alone do not determine the error of the spectral estimate.
 
-The graph approach draws on several precedents. Jones and Pesenti~\cite[Sections 4 and 5.2.2]{JP} give Gaussian and Hermite limits for vector iterations and use two-rooted diagrams for cavity messages. Gorini, Jones, Kunisky and Pesenti~\cite[Sections 3 and 6]{GJKP} develop injective graph bases, including two-root matrix polynomials, and prove universality results for vector iterations. Muca Cirone, Hamdan and Salvi~\cite[Section 2]{MCHS} represent matrix and entrywise products graphically. Our use of graphs concerns the leading terms for \emph{both} multiplications on one recursively defined family of rectangular arrays. In particular, a parallel bundle may contain cycles and is retained when it is used in a subsequent matrix multiplication.
+\paragraph{The key idea.}
+We keep both indices of every array and expand all arrays in one basis indexed by graphs. The two products obey two rules (Theorem~\ref{thm:rules}). In an entrywise product, long paths act like independent Gaussian variables and multiply by the Hermite recurrence. In a matrix product, a factor either extends a path or cancels the first factor of the next path when the two are reverses of each other. A factor may be a whole bundle of parallel paths, and no single branch of a bundle cancels at leading order. Everything built from the reused noise therefore reaches a spectral step either inside bundles, which matrix products treat as indivisible, or inside long paths, which at each entry act like Gaussian variables independent of that entry's noise. Spectral statistics then depend on the noise only through a few inner products, which an independent Gaussian matrix of the same variance reproduces, and the orthogonality conditions keep the noise out of the next signal error. Section~\ref{sec:example} works through the first feedback cycle in this language. Continuous maps are reached by completion in mean square, one operation at a time.
 
-Traffic distributions~\cite{Male} provide another framework for products indexed by graphs. Dabo and Male~\cite{DM} study entrywise transformations of profiled matrix products. Speicher and Wendel~\cite{SW} obtain spectral comparisons for polynomial entrywise functions of jointly orthogonally invariant symmetric matrices. In the iteration here joint rotational invariance need not survive the first entrywise step. Bernard and Hruza~\cite{BH,BHadd} study closure under matrix polynomials and phase-equivariant entrywise operations in a complex structured ensemble. Our argument handles an additional independent entry prior and follows the overlaps with the original signal through the updates.
+\paragraph{What is new.}
+Diagram expansions of iterative algorithms are known. Jones and Pesenti~\cite{JP} classify the diagrams of first-order methods driven by a Wigner matrix and show that nontree diagrams stay negligible, and Gorini, Jones, Kunisky and Pesenti~\cite{GJKP} develop injective graph bases, including two-rooted matrix diagrams, for first-order methods on random and deterministic matrices; in both, the state is a vector. Universality of state evolution for approximate message passing is known for structured and independent-entry matrices~\cite{DLS,WZF,LWF}, the last including spectral nonlinearities, and Speicher and Wendel~\cite{SW} prove a Gaussian equivalence for one entrywise polynomial of an orthogonally invariant matrix. None of these results applies directly to He et al.'s iteration: its iterates are $m\times n$ matrices, it alternates entrywise and singular value maps, and the same noise matrix enters every step with no separate sensing matrix (Table~\ref{tab:compare}). This paper adds a proof of the conjecture at every fixed iteration, a comparison theorem for such alternations, and the multiplication rules of Theorem~\ref{thm:rules}. Our argument belongs to the diagram method of~\cite{JP,GJKP}. The ingredients we did not find there are the matrix multiplication rule for bundles of parallel paths, the replacement of one noise direction by an independent Gaussian matrix in spectral calculations, and the mean-square completion that reaches continuous maps without operator-norm bounds on the iterates.
 
-Universality for nonseparable approximate message passing includes spectral nonlinearities~\cite{LWF}. Nguyen, Lu and Sen~\cite{NLS} compare algorithms for rank-one quadratic measurements with a Gaussian design. In these settings a sensing operator enters the iteration. Here both estimators act on the residuals of a direct additive observation. We compare those residuals to the two reference channels in the absence of a separate random sensing operator.
-\section{The two Gaussian comparisons}\label{sec:main}
-\subsection{Model and notation}
+\section{Main results}\label{sec:main}
+\subsection{Model and notation}\label{sec:model}
 All matrices are real. Let $m\le n$ and $m/n\to\beta\in(0,1]$. We observe $Y=L+S$. The law of $L$ is invariant under arbitrary left and right orthogonal transformations. Independently of $L$, the entries of $S$ are independent copies of a scalar $s$ with mean zero and variance $p_s\in(0,\infty)$. Write
 \[
  |A|^2=\langle A,A\rangle,\qquad
@@ -65,10 +65,10 @@ For a continuous $v$ on $[0,\infty)$ vanishing at zero, and a thin singular valu
 \[
  [v](A)=\sqrt n\,U v(\Sigma/\sqrt n)V^\top ,
 \]
-where $v$ acts on the diagonal. The condition at zero makes the definition independent of the null-space bases. The use of brackets distinguishes this operation from applying a scalar function entry by entry.
+where $v$ acts on the diagonal. The condition at zero makes the definition independent of the null-space bases. The brackets distinguish this operation from applying a scalar function entry by entry.
 
-\subsection{The algorithm of He et al.}
-The scalar channel with variance $h$ observes $y=s+\sqrt h\,z$ for an independent standard normal $z$. Its estimator $F_{s,h}(y)=\mathbb E[s\mid y]$ has risk $M_s(h)=\mathbb E(s-F_{s,h}(y))^2$. The spectral channel with variance $r$ observes $R=L+\sqrt r\, N$ for an independent matrix of standard normals. Denote the limiting singular law in our units by $\mu$, its density by $\rho$ and the unnormalized Hilbert transform of its symmetrization $\widehat\mu$ by $H$. Thus $H(x)$ is the principal value of $\int(x-y)^{-1}\widehat\mu(dy)$. These objects depend on $r$. Section~6 proves their required regularity.
+\subsection{The algorithm of He et al.\ and Gaussian equivalence}\label{sec:he}
+The scalar channel with variance $h$ observes $y=s+\sqrt h\,z$ for an independent standard normal $z$. Its estimator $F_{s,h}(y)=\mathbb E[s\mid y]$ has risk $M_s(h)=\mathbb E(s-F_{s,h}(y))^2$. The spectral channel with variance $r$ observes $R=L+\sqrt r\, N$ for an independent matrix $N$ of standard normals. Denote the limiting singular law of $R$ in our units by $\mu$, its density by $\rho$ and the unnormalized Hilbert transform of its symmetrization $\widehat\mu$ by $H$. Thus $H(x)$ is the principal value of $\int(x-y)^{-1}\widehat\mu(dy)$. These objects depend on $r$. Section~\ref{sec:reference} proves their required regularity.
 
 The spectral estimate is $F_{L,r}=[f_r]$, where on the positive support of $\mu$
 \[
@@ -87,7 +87,7 @@ For either module $i\in\{s,L\}$, at variance $t$ define
  C_{i,t}(A)=\frac{F_{i,t}(A)-a_i(t)A}{1-a_i(t)},\qquad
  \Phi_i(t)=\frac{tM_i(t)}{t-M_i(t)}.
 \]
-Starting with $L^1=0$ and $h_1=p$, use deterministic variances and the same $Y$ throughout.
+Starting with $L^1=0$ and $h_1=p$, use deterministic variances and the same $Y$ throughout:
 \[
 \begin{aligned}
  R_s^j&=Y-L^j, & S^j&=C_{s,h_j}(R_s^j), & r_j&=\Phi_s(h_j),\\
@@ -97,7 +97,7 @@ Starting with $L^1=0$ and $h_1=p$, use deterministic variances and the same $Y$ 
 Here $h_j,r_j$ are $\tau_L^j,\tau_s^j$ in \cite{He}.
 
 \begin{theorem}[Gaussian equivalence]\label{thm:he}
-Under the assumptions of Section~2.1 the variances remain positive at every fixed step. For any fixed $j$, set $y=s+\sqrt{h_j}\,z$ and $R=L+\sqrt{r_j}\,N$, with independent Gaussian references as above. Then
+Under the assumptions of Section~\ref{sec:model} the variances remain positive at every fixed step. For any fixed $j$, set $y=s+\sqrt{h_j}\,z$ and $R=L+\sqrt{r_j}\,N$, with independent Gaussian references as above. Then
 \begin{align*}
  W_2\left(\frac1{mn}\sum_{a,b}\delta_{(S_{ab},(R_s^j)_{ab},S^j_{ab})},
  \mathcal L(s,y,C_{s,h_j}(y))\right)&\longrightarrow0,\\
@@ -107,31 +107,68 @@ Under the assumptions of Section~2.1 the variances remain positive at every fixe
 Here $M_L$ is the explicit formula \eqref{eq:risk}. If $|L|^2$ is uniformly integrable, $M_L(r_j)$ also equals the limit of the expected squared error in the independent Gaussian reference.
 \end{theorem}
 
-These are the three conclusions of \cite[Conjecture 1, (11)--(13)]{He}. The almost sure spectral convergence and eventual scaled operator bound in their model imply our signal hypothesis. Such an almost sure bound alone need not control expectations on exceptional events. The comparison in probability does not require uniform integrability of the signal power.
+These are the three conclusions of \cite[Conjecture 1, (11)--(13)]{He}. The almost sure spectral convergence and eventual scaled operator bound in their model imply our signal hypothesis. Such an almost sure bound alone need not control expectations on exceptional events. The comparison in probability does not require uniform integrability of the signal power. For $\beta<1$ the convention $f_r(0)=0$ does not affect the limits (Section~\ref{sec:boundary}).
 
-\subsection{A comparison for general denoisers}
+\subsection{A comparison theorem for general denoisers}\label{sec:general}
 Let $u_j$ on $\mathbb R$ and $v_j$ on $[0,\infty)$ be deterministic continuous functions of at most linear growth, with $v_j(0)=0$. They describe the corrected updates. In terms of the estimation errors put
 \[
  H_1=L,\qquad E_j=S-u_j(S+H_j),\qquad H_{j+1}=L-[v_j](L+E_j).
 \]
-Here $H_j$ is the signal error, distinct from the scalar Hilbert transform $H$. The following conditions can be checked entirely on the reference channels. Start at $h_1=p$.
+Here $H_j$ is the signal error, distinct from the scalar Hilbert transform $H$, and $E_j$ is the noise error. The following conditions can be checked entirely on the reference channels. Start at $h_1=p$.
 \begin{enumerate}
 \item For $Z=\sqrt{h_j}z$ independent of $s$ put $e=s-u_j(s+Z)$. Require $\mathbb E e=\mathbb E(eZ)=0$ and set $r_j=\mathbb E e^2$.
 \item For $R=L+\sqrt{r_j}N$ require $\langle[v_j](R),\sqrt{r_j}N\rangle\to0$ and put $h_{j+1}=\lim |L-[v_j](R)|^2$.
 \end{enumerate}
 
 \begin{theorem}[Comparison under channel orthogonality]\label{thm:general}
-For every fixed positive reference variance, the spectral reference in step 2 has deterministic limiting input singular law in $W_2$ with compact support. The indicated overlap and risk limits exist and are deterministic for every admissible spectral function.
+For every fixed positive reference variance, the spectral reference in condition 2 has deterministic limiting input singular law in $W_2$ with compact support. The indicated overlap and risk limits exist and are deterministic for every admissible spectral function.
 
-Under the assumptions of Section~2.1 and the two channel conditions, for each fixed step with positive input variances through that step, the empirical law of $(S,S+H_j,u_j(S+H_j))$ converges in $W_2$ to the law of $(s,s+Z,u_j(s+Z))$. The singular laws $\mu_n(L+E_j)$ and $\mu_n(R)$ converge in $W_2$ to the same limit. For any continuous test $q$ of at most linear growth with $q(0)=0$, the two risks
+Under the assumptions of Section~\ref{sec:model} and the two channel conditions, for each fixed step with positive input variances through that step, the empirical law of $(S,S+H_j,u_j(S+H_j))$ converges in $W_2$ to the law of $(s,s+Z,u_j(s+Z))$. The singular laws $\mu_n(L+E_j)$ and $\mu_n(R)$ converge in $W_2$ to the same limit. For any continuous test $q$ of at most linear growth with $q(0)=0$, the two risks
 \[
  |L-[q](L+E_j)|^2,\qquad |L-[q](R)|^2
 \]
 converge to the same deterministic value. No orthogonality condition on the test $q$ is required.
 \end{theorem}
 
-The distinction between the update and the test permits us to assess the raw shrinker after using corrected updates. We prove Theorem~\ref{thm:general} in Sections~3--5 and then verify the channel conditions and risk formula for Theorem~\ref{thm:he} in Section~6.
-\section{Two products on a common graph basis}
+Theorem~\ref{thm:general} reduces the analysis of a whole alternation to calculations in independent Gaussian channels. Its orthogonality requirements are the asymptotic forms of the corrections that make He et al.'s updates divergence-free~\cite[Section~III-B]{He}. The distinction between the update $v_j$ and the test $q$ permits us to assess the raw shrinker after using corrected updates. Sections~\ref{sec:graphs}--\ref{sec:comparison} prove Theorem~\ref{thm:general}, and Section~\ref{sec:reference} verifies its conditions for the denoisers of Theorem~\ref{thm:he}.
+
+\subsection{Robust principal component analysis}\label{sec:pca-statement}
+He et al.'s numerical model~\cite[Section~V]{He} takes
+\begin{equation}\label{eq:pca-model}
+ L=\sqrt{p/r}\,AB,\qquad S_{ij}\sim(1-\rho)\delta_0+\rho\,N(0,p_s/\rho)\ \text{independently},
+\end{equation}
+with $A$ of size $m\times r$ and $B$ of size $r\times n$, all entries independent standard Gaussian, $r/m\to\gamma\in(0,1]$, $p>0$, $0<\rho\le1$ and $p_s>0$, all fixed. For the iterates put
+\[
+ U_{n,t}=\max\{|S-S^t|^2/p_s,\ |L-L^{t+1}|^2/p\},\qquad
+ \zeta=p_s/p .
+\]
+Say the iteration recovers in the sequential limit if for every $\epsilon>0$,
+\[
+ \limsup_{t\to\infty}\limsup_{n\to\infty}\Pr\{ U_{n,t}>\epsilon\}=0 .
+\]
+For $0<\gamma,\rho<1$ put
+\[
+ D=\gamma(1+\beta-\beta\gamma)+\rho,\qquad
+ \Delta_s=\sup_{x>0}\frac{M_s(p_s x)}{p_s x}-\rho .
+\]
+
+\begin{corollary}[Robust principal component analysis]\label{cor:pca}
+Take the model \eqref{eq:pca-model} and the deterministic-parameter iteration of Section~\ref{sec:he}.
+\begin{enumerate}\renewcommand{\labelenumi}{(\alph{enumi})}
+\item At each fixed iteration $t$, the corrected noise and signal estimates satisfy $|S-S^t|^2/p_s\to r_t/p_s$ and $|L-L^{t+1}|^2/p\to h_{t+1}/p$ in probability.
+\item Let $0<\gamma,\rho<1$ and assume the hypotheses of \cite[Theorem 1]{He} for this model, in particular excluding $D=1$ when $\Delta_s>0$.
+\begin{itemize}
+\item If $D+\Delta_s\le1$, recovery in the sequential limit holds for every $\zeta>0$.
+\item If $D<1<D+\Delta_s$, it holds exactly for $\zeta>\zeta_c$, with the finite positive threshold $\zeta_c$ of \cite[(17)]{He}, displayed in \eqref{eq:zetac}.
+\item If $D>1$, it fails for every $\zeta>0$.
+\end{itemize}
+\end{enumerate}
+\end{corollary}
+
+The regimes, the quantities $D$ and $\Delta_s$ and the threshold are due to He et al., who derived them for the state evolution; our contribution is that they describe the actual iterates. Section~\ref{sec:rpca} gives the proof, the threshold formula and the boundaries.
+
+\section{The graph calculus}\label{sec:graphs}
+\subsection{Cells, graphs and arrays}\label{sec:defs}
 Let the two vertex types be row and column, of sizes $d_0=m,d_1=n$, where $m/n\to\beta\in(0,1]$. Write $b_i=d_i/n$ for type $i$. Every cell has an independent copy of the same random element. Use a countable real orthonormal family of functions of that element containing 1, with all moments finite and finite linear combinations closed under multiplication. Nonconstant indices are called colors.
 
 Use finite simple bipartite graphs with two ordered distinct terminal vertices. Each edge carries a color, evaluated on the cell specified by its row and column, irrespective of traversal direction. The following mutually recursive definitions use finite expressions.
@@ -144,25 +181,10 @@ Use finite simple bipartite graphs with two ordered distinct terminal vertices. 
 
 For graph $P$, let $a(P)$ be its number of automorphisms with terminals fixed. At fixed endpoint indices define $X_P$ by summing the product of edge variables over all injective vertex assignments respecting types and the endpoints, divided by
 \[\sqrt{a(P)}\prod_{v\ {\rm internal}}\sqrt{d_{\mathrm{type}(v)}}.\]
-No injective assignment means zero. Use $M_P=X_P/\sqrt n$ for words, and $M_\emptyset=I$ for a length-zero word at either type. This identity convention differs from the empty scalar graph, which gives all ones.
+No injective assignment means zero. Use $M_P=X_P/\sqrt n$ for words, and $M_\emptyset=I$ for a length-zero word at either type. We say that $M_P$ is in M units. This identity convention differs from the empty scalar graph, which gives all ones.
 
-\begin{lemma}[Two multiplication rules]\label{lem:rules}
-The root mean square of each error is $O(n^{-1/2})$, with norm $\|X\|_F/\sqrt{mn}$ on scalar arrays and $\|M\|_F/\sqrt n$ on matrices in M units. Every size and color in a test is fixed independently of $n$.
-
-\begin{enumerate}\renewcommand{\labelenumi}{(\roman{enumi})}
-\item At a cell, multiplication of a scalar graph by a long scalar factor $A$ occurring $h$ times gives creation with coefficient $\sqrt{h+1}$ and removal with coefficient $\sqrt h$ (omit at zero), up to error. Multiplication by a cell function in the finite span uses the color product expansion exactly.
-\item Multiply a letter $B:i\to j$ on the left of a compatible nonempty word $P$. Then
-\[
-M_B M_P=\sqrt{b_j} M_{BP}+
- {\mathbf{1}}_{P=B^*Q}\,c\, M_Q+\mathrm{error},\qquad
- c=\begin{cases} b_j/\sqrt{b_i}&Q\ne\emptyset,\\ b_j&Q=\emptyset.\end{cases}
-\]
-Here $B^*$ reverses the letter. Multiplication by the identity is exact.
-\item For every fixed nonempty word, $\|M_P\|_{\rm op}\le n^\epsilon$ with probability tending to one for each $\epsilon>0$. For scalar graphs, the same bound holds for $\max|X_P|$. At any fixed cell any fixed finite list of distinct long scalar factors converges jointly to independent standard normals independent of the cell functions (in moments against finite algebra elements). The empirical averages of all such mixed monomials converge to those moments in probability. In particular the normalized Frobenius inner products of row-to-column word arrays $X_P$ converge to the identity matrix.
-\end{enumerate}
-
-
-\end{lemma}
+\paragraph{Examples.}
+Let $g$ be a color and $G=(g_{ij})$ its matrix. The single edge $g$ from row to column gives $X_g=G$ and $M_g=G/\sqrt n$. The word $gg^*$ from row to row through one column gives $X_{gg^*}(i,i')=n^{-1/2}\sum_k g_{ik}g_{i'k}$ for $i\ne i'$ and zero on the diagonal, since the two terminals must receive distinct indices. The word $A=gg^*g$ is a long scalar factor; at a cell $(i,j)$, $X_A(i,j)$ sums $g_{ik}g_{lk}g_{lj}/\sqrt{mn}$ over rows $l\ne i$ and columns $k\ne j$, so it never uses the cell $(i,j)$ itself. Two copies of $A$ in parallel form the letter $A\parallel A$ of Figure~\ref{fig:bundle}, with $a(A\parallel A)=2$.
 
 \begin{figure}[ht]
 \centering
@@ -185,134 +207,219 @@ Here $B^*$ reverses the letter. Multiplication by the identity is exact.
 \end{tikzpicture}
 \caption{Rows are dots and columns are squares. Each edge carries the same color $g$.
 Two copies of the long factor $A$ in parallel form a single letter $B$ in a matrix product.
-The two branches can be interchanged, so $a(B)=2$.}
+The two branches can be interchanged, so $a(B)=2$.}\label{fig:bundle}
 \end{figure}
 
-\noindent\textit{Proof of Lemma~\ref{lem:rules}.}
-All dimensions refer to disjoint index sets even in the square case. All implicit constants can depend on finitely many graphs, moments and the limiting aspect.
-\subsection{Graph structure and a counting bound}
+\subsection{The multiplication rules}\label{sec:rules}
+\begin{theorem}[Multiplication rules]\label{thm:rules}
+Let the cell family, graphs and arrays be as in Section~\ref{sec:defs}. Every size and color in a test is fixed independently of $n$. The root mean square of each error below is $O(n^{-1/2})$, with norm $\|X\|_F/\sqrt{mn}$ on scalar arrays and $\|M\|_F/\sqrt n$ on matrices in M units.
+\begin{enumerate}\renewcommand{\labelenumi}{(\roman{enumi})}
+\item \emph{Entrywise product.} At a cell, multiplication of a scalar graph by a long scalar factor $A$ occurring $h$ times gives creation with coefficient $\sqrt{h+1}$ and removal with coefficient $\sqrt h$ (omit at zero), up to error. Multiplication by a cell function in the finite span uses the color product expansion exactly.
+\item \emph{Matrix product.} Multiply a letter $B:i\to j$ on the left of a compatible nonempty word $P$. Then
+\[
+M_B M_P=\sqrt{b_j} M_{BP}+
+ {\mathbf{1}}_{P=B^*Q}\,c\, M_Q+\mathrm{error},\qquad
+ c=\begin{cases} b_j/\sqrt{b_i}&Q\ne\emptyset,\\ b_j&Q=\emptyset.\end{cases}
+\]
+Here $B^*$ reverses the letter. Multiplication by the identity is exact.
+\item \emph{Bounds and Gaussian limits.} For every fixed nonempty word, $\|M_P\|_{\rm op}\le n^\epsilon$ with probability tending to one for each $\epsilon>0$. For scalar graphs, the same bound holds for $\max|X_P|$. At any fixed cell any fixed finite list of distinct long scalar factors converges jointly to independent standard normals independent of the cell functions (in moments against finite algebra elements). The empirical averages of all such mixed monomials converge to those moments in probability. In particular the normalized Frobenius inner products of row-to-column word arrays $X_P$ converge to the identity matrix.
+\end{enumerate}
+\end{theorem}
 
-Every edge of a letter or word lies on some simple terminal-to-terminal path. A letter has no internal vertex separating its terminals. For a parallel bundle this follows by using a different branch. In a word the internal separating vertices are exactly the joins between letters. Their order is intrinsic, as seen along any simple terminal-to-terminal path. Cutting there recovers the letters, since the part between successive cuts consists of all edges on those segments. Deleting the terminals of a long scalar factor leaves a nonempty connected graph. Indeed the interior letters remain connected and the first and last letters stay connected to their respective joins, by the simple path property. Thus in a parallel bundle the long factors are recovered as the internal components with their terminal incidences. The optional direct edge is intrinsic too. In particular an automorphism of a word acts separately on each letter. In a bundle the automorphism count is the product of the counts of all factors times the factorials of their multiplicities. Reversal preserves these counts.
+In words: in an entrywise product, distinct long factors behave like independent standard normals whose powers combine by the Hermite recurrence; in a matrix product, a letter either extends the word or cancels its first letter when that letter is its exact reverse. The cancellation involves a whole letter, so a bundle behaves as an indivisible symbol in matrix products.
 
-Here is the count used throughout. Multiply two injective sums, specify exactly which vertices of one coincide with vertices of the other (always a partial bijection), and expand the two colors at each shared edge into a constant and centered colors. The constant is the Kronecker delta of the two colors. Erase edges replaced by constants. All remaining edges are distinct cells under an injective assignment to the quotient graph. Remove any isolated \emph{internal} vertices and write $h$ for their number. They contribute falling factorials of order $n^h$, since once the remaining vertices are assigned one may choose any unused indices of the appropriate type. Isolated output vertices are kept fixed.
+\paragraph{Scope.}
+Theorem~\ref{thm:rules} concerns the arrays $X_P$ of fixed graphs with fixed colors. Its errors are bounded in root mean square for each fixed test, not uniformly over graphs of growing size. The exact color product in (i) uses that the cell family is closed under multiplication in finite span. The theorem says nothing directly about arrays produced by continuous maps; Section~\ref{sec:comparison} reaches those by approximation.
 
-If the quotient before removal has $V$ vertices and there are $p$ distinct output vertices, the unnormalized sum at fixed allowed output indices has second moment
-\[O(n^{2h} n^{V-h-p}).\]
-Indeed after one assignment every remaining edge must be matched to a cell of the second assignment or independence and centering give zero. This determines all active internal indices up to finitely many possibilities. The bound includes the empty edge set. Summing over outputs costs $O(n^p)$ even when two output positions are forced equal. Without coincidences the same argument gives bounded scalar second moments. For one nonempty graph with distinct fixed outputs the leading second moment is one, by the automorphism normalization and the count of injective assignments. An internal vertex disappears only if all its incident edges have paired off.
+\paragraph{Examples of the rules.}
+With $B=g$ and $P=g^*$, rule (ii) has $j$ the column type, $b_j=1$ and $Q=\emptyset$:
+\[
+ GG^\top/n=M_gM_{g^*}=M_{gg^*}+I+\mathrm{error}.
+\]
+Off the diagonal this is exact, and on the diagonal $\sum_k g_{ik}^2/n=1+O_P(n^{-1/2})$, since $g$ has unit variance. With $B=g$ and $P=g^*g$ the contraction leaves the suffix $Q=g$, and
+\[
+ M_gM_{g^*g}=M_{gg^*g}+b_0^{-1/2}M_g+\mathrm{error}.
+\]
+For rule (i), take $A=gg^*g$ with $h=1$: $X_A\odot X_A=1+\sqrt2\,X_{A\parallel A}+O(n^{-1/2})$, the graph form of $Z^2=1+\sqrt2\,h_2(Z)$ for a standard normal $Z$ and $h_2(x)=(x^2-1)/\sqrt2$.
 
-\subsection{Entrywise product}
+\subsection{Two descriptions of the same arrays}\label{sec:descriptions}
+Let $g$ be a primitive standard Gaussian color, write $G$ for its matrix, and let other cell variables be independent of $g$. If the signal is represented by pure $g$ words, a single letter direction perpendicular to $g$ can be replaced by independent Gaussian noise in singular value calculations (Section~\ref{sec:transfer}). The letter itself may be a sum of bundles containing $g$ edges. Here an ideal array is a finite linear combination of graph arrays. All polynomial degrees are fixed.
 
-The two terminals are shared. If there are $r$ other identifications and the original internal counts are $k_1,k_2$, we have $V=2+k_1+k_2-r$. The squared error scale per fixed cell for a pattern is $O(n^{h-r})$ after normalization. Only shared vertices can disappear, so equality requires every internal identification to disappear.
-
-The new long factor has no direct edge. If any internal vertex is shared and disappears with all other shared internal vertices, every incident edge pairs, forcing its internal neighbors to be shared too. Connectedness after deleting the terminals forces the whole factor to pair, and the same reasoning on the opposite internal component shows the pairing covers one whole copy there. Otherwise no internal vertex is shared. This gives exactly creation and removal. In creation the change of normalization gives $\sqrt{h_A+1}$ at current multiplicity $h_A$. In removal there are $h_A a(A)$ choices, the removed vertices supply their dimension factors with relative error $O(1/n)$ uniformly over remaining assignments, and the ratio of normalizations after removing the vertex factors is $1/(a(A)\sqrt{h_A})$. The constant-edge coefficients are one. This gives $\sqrt{h_A}$. With a direct cell function the direct edge alone is affected, with no internal indices or symmetry factor. This proves part (i), including the fixed-cell error.
-
-\subsection{Matrix product}
-
-Write the terminals as $x,u$ in the letter and $u,y$ in the word. The join $u$ is shared. Let $c$ count all shared vertices including $u$ and any coincidence of $x,y$. If the original graphs have $v_1,v_2$ vertices, $V=v_1+v_2-c$. The squared normalizing multipliers in M units have order $n^{-(v_1+v_2-2)}$. The counting bound, summed over outputs and divided by $n$, gives
-\[O(n^{1+h-c}).\]
-
-At least one shared vertex does not disappear. Otherwise all edges incident to shared vertices would pair, forcing the entire connected letter to be shared, including its output $x$, which cannot disappear. For equality let $w$ be the unique shared vertex which does not disappear. Each other shared vertex has identical incident edges on both sides, all erased.
-
-If $w=u$, there can be no other shared vertex. Indeed $x$ and $y$ are then unshared. Any simple path from $u$ to $x$ passing through a disappeared vertex would have to go back through $u$ to leave the disappeared set. For example, pairing only the upper branch of the bundle in the figure leaves an active edge at the join and a second shared vertex at its other end. Its squared order is at most $n^{-1}$. Thus the leading case with surviving join gives just concatenation, with coefficient $\sqrt{d_j/n}$ from the new internal vertex.
-
-Otherwise $u$ disappears. Every path in the letter from $u$ to $x$ must hit $w$ on exiting the disappeared set, and the letter has no internal separator. Thus $w=x$. On each simple path from $u$ to $x$ every vertex before $x$ disappears. Consequently the whole letter pairs, including every edge adjacent to $x$. In the other word this copy is attached to the rest only at $x$. If $y=x$ it is the whole word by the simple path property. Otherwise $x$ is a separating vertex, and the copy, having no internal separator, is exactly the first letter in reverse. This excludes any extra vanished pieces, since all shared vertices belong to the first graph. There are $a(B)$ bijections, canceled by the two letter normalizations.
-
-The internal dimensions of that paired letter cancel up to relative $O(1/n)$. Summation over $u$ supplies $d_j$ up to the same error. If a suffix remains, the shared $x$ was internal in the word, leaving a factor $1/\sqrt{d_i}$. Dividing by $n$ for the two M factors and multiplying by $\sqrt n$ to express the suffix in M units gives $b_j/\sqrt{b_i}$. With no suffix the answer is $b_j I$. The falling factorial errors are uniform and multiply arrays of bounded root mean squared norm, also for the diagonal identity. This proves rule (ii).
-
-\subsection{Moment bounds and composition on ideal arrays}
-
-For completeness a bounded-degree polynomial in the cell functions appearing here has $L^p$ norm at most a constant times its $L^2$ norm for each fixed even $p\ge2$. Expand in orthonormal products with at most $k$ nonconstant cells from a fixed finite list, enlarged for any fixed number of multiplications. On one cell, if $Z$ is centered in that span, then
-\[\|a+\rho Z\|_p^2\le a^2+\|Z\|_2^2\]
-for sufficiently small fixed $\rho>0$. Indeed the first-order term vanishes and all terms of degree $j\ge2$ in the binomial expansion are bounded in absolute value by $C_p\rho^j |a|^{p-j}\|Z\|_2^j$, absorbed using the degree-two and degree-$p$ terms on the right raised to $p/2$. The bound on $\|Z\|_p/\|Z\|_2$ follows from finite dimension. Applying the contraction independently in each coordinate still maps $L^2$ to $L^p$ contractively, by iteration and the mixed-norm inequality $\|\|f\|_{2,x}\|_{p,y}\le\|\|f\|_{p,y}\|_{2,x}$. Preinflate coefficients by $\rho^{-j}$ for support size $j\le k$. This proves the bound uniformly in dimension.
-
-Thus scalar graph entries are bounded in every fixed moment, giving the maximum bound by union and Markov. Rule (i) errors are small in every fixed cell moment norm. Iterating rule (i) a fixed number of times, Hölder controls products of errors with further ideal factors. Nonempty scalar graphs are centered. Their empirical averages vanish in mean square by the same edge matching count, now with both output vertices free in each copy. For a nonempty graph all vertices touch an edge, so after a first assignment there are boundedly many second assignments, giving variance $O(n^{-2})$.
-
-For the Gaussian limit, induct on the total degree of a product of long factors at a cell, starting with its direct color or the constant. Each new multiplication either raises or lowers the multiplicity of precisely the chosen factor. The coefficients are those obtained from $x h_j(x)=\sqrt{j+1}h_{j+1}(x)+\sqrt j h_{j-1}(x)$ for the probabilists' Hermite polynomials $h_j$ divided by the square roots of their factorials, with the second term omitted at zero. Every nonconstant graph term has a centered edge independent of all other edges in each injective assignment. Its empirical average vanishes by the preceding variance bound. The remaining constant is the expectation of the same polynomial of independent normals and the cell variable. Gaussian moment determinacy gives the joint Gaussian limit. Conversely, solving for the raised term gives the graph of any prescribed multiplicities as the corresponding product of Hermites and its direct color up to $O(n^{-1/2})$ in each fixed cell moment norm, by induction and H\"older.
-This also proves the inner product assertion, since the scalar graphs represent orthonormal Hermite products times one basis cell function. Moment assertions about cell functions mean mixed moments, without assuming that every possible cell law is moment determinate.
-
-For operator control first take a single letter $B$ and $x=\|M_B\|_{\rm op}$. Expand the alternating product $(M_B^\top M_B)^k$ from right to left using rule (ii). Each new step on a formal word produces an error of operator norm $O_P(1)$ by the unnormalized Frobenius estimate. There are boundedly many terms for fixed $k$ and the final formal combination has operator norm $O_P(\sqrt n)$ by Frobenius. Previous errors multiply by at most $x$ at each further step. Thus
-\[ x^{2k}\le O_P(\sqrt n)+O_P(1)\sum_{j=0}^{2k-1}x^j.\]
-On $x\ge 1$ either the first summand supplies at least half, or $x=O_P(1)$ in the sense of the corresponding random upper bound. Hence $x=O_P(n^{1/(4k)})$ for every fixed $k$. For a word, solve rule (ii) for the concatenation. Induct on length using the letter bound, the shorter-word bounds, the $O_P(1)$ operator error and $\inf b_i>0$ eventually. This proves part (iii).\hfill\qed
-\section{Transfer to an independent Gaussian direction}
-Let $g$ be a primitive standard Gaussian color, write $G$ for its matrix, and let other cell variables be independent of $g$. If the signal is represented by pure $g$ words, a single letter direction perpendicular to $g$ can be replaced by independent Gaussian noise in singular value calculations. The letter itself may be a sum of bundles containing $g$ edges. Here an ideal array is a finite linear combination of graph arrays. All polynomial degrees are fixed.
-\subsection{Two descriptions of the same arrays}
-
-Identify row-to-column words with the orthonormal vectors they name, in a real Hilbert space. For a finite combination $w$ denote the corresponding sum of arrays $X_P$ by $J_n w$. In particular Lemma~\ref{lem:rules}(iii) gives $|J_n w|\to\|w\|$. The following description is crucial.
+Identify row-to-column words with the orthonormal vectors they name, in a real Hilbert space. For a finite combination $w$ denote the corresponding sum of arrays $X_P$ by $J_n w$. In particular Theorem~\ref{thm:rules}(iii) gives $|J_n w|\to\|w\|$. The following description is crucial.
 
 \begin{itemize}
 \item In matrix operations a word is an ordered tensor of letters, and the transposed array reverses the word with reversed letters. We identify a reversed letter with its original color and bundle data when referring to its vector in the letter space.
 \item In a cell a row-to-column word is either a long factor $A$, or a letter. Introduce independent standard normals $Z_A$ indexed by all long factors, independent of the cell variables. A long factor stands for $Z_A$. A letter stands for its direct color (or 1) times a product of normalized Hermites in the $Z_A$, at the multiplicities of the parallel factors. The letter cannot be 1 or a single $Z_A$ with constant color. Conversely every basis product except 1 is exactly one word by this description. In particular the space of letters is the orthogonal complement of the long factors in the centered space. The color $g$ is itself one of the independent Gaussian variables on the scalar side.
 \end{itemize}
 
-Rule (i) proves this identification in the following operational sense. Evaluate a fixed polynomial in cell functions and long arrays by taking pointwise products, or instead expand it in that scalar basis and realize each term by its graph, using all ones for the constant. The two arrays differ by $O_P(n^{-1/2})$ in $|\cdot|$, with the same order in every fixed moment norm at one cell by Section~3.4. This applies also to bounded coefficients varying with $n$. Products with preexisting bundles can equivalently be computed by expressing each such bundle via the Hermite recurrence solved for its creation term. Thus its realization equals that polynomial of long arrays and cell functions up to the same error.
+Rule (i) proves this identification in the following operational sense. Evaluate a fixed polynomial in cell functions and long arrays by taking pointwise products, or instead expand it in that scalar basis and realize each term by its graph, using all ones for the constant. The two arrays differ by $O_P(n^{-1/2})$ in $|\cdot|$, with the same order in every fixed moment norm at one cell by Section~\ref{sec:proof-moments}. This applies also to bounded coefficients varying with $n$. Products with preexisting bundles can equivalently be computed by expressing each such bundle via the Hermite recurrence solved for its creation term. Thus its realization equals that polynomial of long arrays and cell functions up to the same error.
 
-For use with arbitrary $S$, take direct colors from Hermites of $g$ times orthonormal functions on a finite partition of $S$, with $g$ a standard Gaussian independent of $S$. For each bin, testing against its indicator gives the joint Gaussian polynomial moments times the bin probability. For a bin of positive probability divide by the empirical bin mass, which converges to that probability. The resulting empirical probability measures converge weakly in probability by Gaussian moment determinacy. Indeed from every subsequence one can extract almost sure convergence for the countably many monomials, use the second moments for tightness and higher even moments for uniform integrability, and then identify every limit. This also controls polynomial images in mean square by mixed moment convergence. No assumption of moment determinacy on $S$ is needed.
+For use with arbitrary $S$, take direct colors from Hermites of $g$ times orthonormal functions on a finite partition of the range of $S$, with $g$ a standard Gaussian independent of $S$. For each bin, testing against its indicator gives the joint Gaussian polynomial moments times the bin probability. For a bin of positive probability divide by the empirical bin mass, which converges to that probability. The resulting empirical probability measures converge weakly in probability by Gaussian moment determinacy. Indeed from every subsequence one can extract almost sure convergence for the countably many monomials, use the second moments for tightness and higher even moments for uniform integrability, and then identify every limit. This also controls polynomial images in mean square by mixed moment convergence. No assumption of moment determinacy on $S$ is needed.
 
-\subsection{Spectral transfer from the multiplication rule}
+\subsection{Proof of Theorem~\ref{thm:rules}}\label{sec:rules-proof}
+All dimensions refer to disjoint index sets even in the square case. All implicit constants can depend on finitely many graphs, moments and the limiting aspect.
 
-Write $\mathcal M(w)=J_n w/\sqrt n$ and extend the notation to both endpoint types with the identity convention of Section~3 for length zero. In formal multiplication, prepending a letter to a nonempty word gives tensor creation and contraction with the first letter, with exactly the two coefficients of rule (ii). Contraction uses the real inner product on letters, accounting for reversal. For an empty word use identity multiplication. Each operation depends on the two endpoint types and inner products only.
+\paragraph{Graph structure.}
+Every edge of a letter or word lies on some simple terminal-to-terminal path. A letter has no internal vertex separating its terminals. For a parallel bundle this follows by using a different branch. In a word the internal separating vertices are exactly the joins between letters. Their order is intrinsic, as seen along any simple terminal-to-terminal path. Cutting there recovers the letters, since the part between successive cuts consists of all edges on those segments. Deleting the terminals of a long scalar factor leaves a nonempty connected graph. Indeed the interior letters remain connected and the first and last letters stay connected to their respective joins, by the simple path property. Thus in a parallel bundle the long factors are recovered as the internal components with their terminal incidences. The optional direct edge is intrinsic too. In particular an automorphism of a word acts separately on each letter. In a bundle the automorphism count is the product of the counts of all factors times the factorials of their multiplicities. Reversal preserves these counts.
+
+\paragraph{A counting bound.}
+Here is the count used throughout. Multiply two injective sums, specify exactly which vertices of one coincide with vertices of the other (always a partial bijection), and expand the two colors at each shared edge into a constant and centered colors. The constant is the Kronecker delta of the two colors. Erase edges replaced by constants. All remaining edges are distinct cells under an injective assignment to the quotient graph. Remove any isolated \emph{internal} vertices and write $h$ for their number. They contribute falling factorials of order $n^h$, since once the remaining vertices are assigned one may choose any unused indices of the appropriate type. Isolated output vertices are kept fixed.
+
+If the quotient before removal has $V$ vertices and there are $p$ distinct output vertices, the unnormalized sum at fixed allowed output indices has second moment
+\[O(n^{2h} n^{V-h-p}).\]
+Indeed after one assignment every remaining edge must be matched to a cell of the second assignment or independence and centering give zero. This determines all active internal indices up to finitely many possibilities. The bound includes the empty edge set. Summing over outputs costs $O(n^p)$ even when two output positions are forced equal. Without coincidences the same argument gives bounded scalar second moments. For one nonempty graph with distinct fixed outputs the leading second moment is one, by the automorphism normalization and the count of injective assignments. An internal vertex disappears only if all its incident edges have paired off.
+
+\paragraph{Entrywise product.}
+The two terminals are shared. If there are $r$ other identifications and the original internal counts are $k_1,k_2$, we have $V=2+k_1+k_2-r$. The squared error scale per fixed cell for a pattern is $O(n^{h-r})$ after normalization. Only shared vertices can disappear, so equality requires every internal identification to disappear.
+
+The new long factor has no direct edge. If any internal vertex is shared and disappears with all other shared internal vertices, every incident edge pairs, forcing its internal neighbors to be shared too. Connectedness after deleting the terminals forces the whole factor to pair, and the same reasoning on the opposite internal component shows the pairing covers one whole copy there. Otherwise no internal vertex is shared. This gives exactly creation and removal. In creation the change of normalization gives $\sqrt{h_A+1}$ at current multiplicity $h_A$. In removal there are $h_A a(A)$ choices, the removed vertices supply their dimension factors with relative error $O(1/n)$ uniformly over remaining assignments, and the ratio of normalizations after removing the vertex factors is $1/(a(A)\sqrt{h_A})$. The constant-edge coefficients are one. This gives $\sqrt{h_A}$. With a direct cell function the direct edge alone is affected, with no internal indices or symmetry factor. This proves part (i), including the fixed-cell error.
+
+\paragraph{Matrix product.}
+Write the terminals as $x,u$ in the letter and $u,y$ in the word. The join $u$ is shared. Let $c$ count all shared vertices including $u$ and any coincidence of $x,y$. If the original graphs have $v_1,v_2$ vertices, $V=v_1+v_2-c$. The squared normalizing multipliers in M units have order $n^{-(v_1+v_2-2)}$. The counting bound, summed over outputs and divided by $n$, gives
+\[O(n^{1+h-c}).\]
+
+At least one shared vertex does not disappear. Otherwise all edges incident to shared vertices would pair, forcing the entire connected letter to be shared, including its output $x$, which cannot disappear. For equality let $w$ be the unique shared vertex which does not disappear. Each other shared vertex has identical incident edges on both sides, all erased.
+
+If $w=u$, there can be no other shared vertex. Indeed $x$ and $y$ are then unshared. Any simple path from $u$ to $x$ passing through a disappeared vertex would have to go back through $u$ to leave the disappeared set. For example, pairing only the upper branch of the bundle in Figure~\ref{fig:bundle} leaves an active edge at the join and a second shared vertex at its other end. Its squared order is at most $n^{-1}$. Thus the leading case with surviving join gives just concatenation, with coefficient $\sqrt{d_j/n}$ from the new internal vertex.
+
+Otherwise $u$ disappears. Every path in the letter from $u$ to $x$ must hit $w$ on exiting the disappeared set, and the letter has no internal separator. Thus $w=x$. On each simple path from $u$ to $x$ every vertex before $x$ disappears. Consequently the whole letter pairs, including every edge adjacent to $x$. In the other word this copy is attached to the rest only at $x$. If $y=x$ it is the whole word by the simple path property. Otherwise $x$ is a separating vertex, and the copy, having no internal separator, is exactly the first letter in reverse. This excludes any extra vanished pieces, since all shared vertices belong to the first graph. There are $a(B)$ bijections, canceled by the two letter normalizations.
+
+The internal dimensions of that paired letter cancel up to relative $O(1/n)$. Summation over $u$ supplies $d_j$ up to the same error. If a suffix remains, the shared $x$ was internal in the word, leaving a factor $1/\sqrt{d_i}$. Dividing by $n$ for the two M factors and multiplying by $\sqrt n$ to express the suffix in M units gives $b_j/\sqrt{b_i}$. With no suffix the answer is $b_j I$. The falling factorial errors are uniform and multiply arrays of bounded root mean squared norm, also for the diagonal identity. This proves rule (ii).
+
+\paragraph{Moment bounds and Gaussian limits.}\label{sec:proof-moments}
+For completeness a bounded-degree polynomial in the cell functions appearing here has $L^p$ norm at most a constant times its $L^2$ norm for each fixed even $p\ge2$. Expand in orthonormal products with at most $k$ nonconstant cells from a fixed finite list, enlarged for any fixed number of multiplications. On one cell, if $Z$ is centered in that span, then
+\[\|a+\rho Z\|_p^2\le a^2+\|Z\|_2^2\]
+for sufficiently small fixed $\rho>0$. Indeed the first-order term vanishes and all terms of degree $j\ge2$ in the binomial expansion are bounded in absolute value by $C_p\rho^j |a|^{p-j}\|Z\|_2^j$, absorbed using the degree-two and degree-$p$ terms on the right raised to $p/2$. The bound on $\|Z\|_p/\|Z\|_2$ follows from finite dimension. Applying the contraction independently in each coordinate still maps $L^2$ to $L^p$ contractively, by iteration and the mixed-norm inequality $\|\|f\|_{2,x}\|_{p,y}\le\|\|f\|_{p,y}\|_{2,x}$. Preinflate coefficients by $\rho^{-j}$ for support size $j\le k$. This proves the bound uniformly in dimension.
+
+Thus scalar graph entries are bounded in every fixed moment, giving the maximum bound by union and Markov. Rule (i) errors are small in every fixed cell moment norm. Iterating rule (i) a fixed number of times, H\"older controls products of errors with further ideal factors. Nonempty scalar graphs are centered. Their empirical averages vanish in mean square by the same edge matching count, now with both output vertices free in each copy. For a nonempty graph all vertices touch an edge, so after a first assignment there are boundedly many second assignments, giving variance $O(n^{-2})$.
+
+For the Gaussian limit, induct on the total degree of a product of long factors at a cell, starting with its direct color or the constant. Each new multiplication either raises or lowers the multiplicity of precisely the chosen factor. The coefficients are those obtained from $x h_j(x)=\sqrt{j+1}h_{j+1}(x)+\sqrt j h_{j-1}(x)$ for the probabilists' Hermite polynomials $\mathrm{He}_j$ divided by the square roots of their factorials, $h_j=\mathrm{He}_j/\sqrt{j!}$, with the second term omitted at zero. Every nonconstant graph term has a centered edge independent of all other edges in each injective assignment. Its empirical average vanishes by the preceding variance bound. The remaining constant is the expectation of the same polynomial of independent normals and the cell variable. Gaussian moment determinacy gives the joint Gaussian limit. Conversely, solving for the raised term gives the graph of any prescribed multiplicities as the corresponding product of Hermites and its direct color up to $O(n^{-1/2})$ in each fixed cell moment norm, by induction and H\"older.
+This also proves the inner product assertion, since the scalar graphs represent orthonormal Hermite products times one basis cell function. Moment assertions about cell functions mean mixed moments, without assuming that every possible cell law is moment determinate.
+
+For operator control first take a single letter $B$ and $x=\|M_B\|_{\rm op}$. Expand the alternating product $(M_B^\top M_B)^k$ from right to left using rule (ii). Each new step on a formal word produces an error of operator norm $O_P(1)$ by the unnormalized Frobenius estimate. There are boundedly many terms for fixed $k$ and the final formal combination has operator norm $O_P(\sqrt n)$ by Frobenius. Previous errors multiply by at most $x$ at each further step. Thus
+\[ x^{2k}\le O_P(\sqrt n)+O_P(1)\sum_{j=0}^{2k-1}x^j.\]
+On $x\ge 1$ either the first summand supplies at least half, or $x=O_P(1)$ in the sense of the corresponding random upper bound. Hence $x=O_P(n^{1/(4k)})$ for every fixed $k$. For a word, solve rule (ii) for the concatenation. Induct on length using the letter bound, the shorter-word bounds, the $O_P(1)$ operator error and $\inf b_i>0$ eventually. This proves part (iii) and completes the proof of Theorem~\ref{thm:rules}.\hfill\qed
+
+\section{A worked example: the first feedback cycle}\label{sec:example}
+We follow the errors $H_j,E_j$ of Section~\ref{sec:general} through two entrywise steps and one spectral step, using only Theorem~\ref{thm:rules} and Section~\ref{sec:descriptions}, to show which correlations created by reusing $S$ survive, which vanish, and why the survivors do not affect the spectral step. The maps are cubic, outside the growth condition of Theorem~\ref{thm:general}, so the graph expansion is finite; we follow only its leading terms, the ideal arrays. The proof in Section~\ref{sec:comparison} never cubes an actual iterate, since an error that is small in $|\cdot|$ need not stay small after it is cubed entry by entry.
+
+\paragraph{Setting.}
+Let $S$ have independent Rademacher entries, so $s=\pm1$ with probability $1/2$, $p_s=1$ and $\mathbb Es^3=0$. Let $L=cG$ with $c>0$ and $G$ a standard Gaussian matrix, so $p=c^2$. The cell element is $(s,g)$, and the functions $s^ah_k(g)$ with $a\in\{0,1\}$ and $k\ge0$ form an orthonormal family closed under multiplication in finite span, because $s^2=1$. Thus Theorem~\ref{thm:rules} applies, and $L=J_n(cg)$ exactly.
+
+\paragraph{A cubic Hermite map.}
+Fix $\theta\in\mathbb R$ and $h>0$, put $\sigma^2=1+h$ and $u(y)=\theta(y^3-3\sigma^2y)=\theta\sigma^3\mathrm{He}_3(y/\sigma)$. If $w\sim N(0,h)$ is independent of $s$, then expanding $(s+w)^3$ with $s^2=1$ gives
+\begin{equation}\label{eq:cubic-error}
+ s-u(s+w)=(1+2\theta)\,s-3\theta\,s\,(w^2-h)-\theta\,(w^3-3hw).
+\end{equation}
+Here $w^2-h=h\,\mathrm{He}_2(w/\sqrt h)$ and $w^3-3hw=h^{3/2}\mathrm{He}_3(w/\sqrt h)$. The three terms are orthogonal, so $e=s-u(s+w)$ satisfies $\mathbb Ee=\mathbb E(ew)=0$ for every $\theta$, which is condition 1 of Section~\ref{sec:general}, and
+\begin{equation}\label{eq:cubic-variance}
+ \mathbb Ee^2=(1+2\theta)^2+18\theta^2h^2+6\theta^2h^3.
+\end{equation}
+
+\paragraph{Step 1.}
+Here $h_1=c^2$, and $u_1$ uses $\theta=\theta_1$, $h=c^2$. Since $w=cG_{ij}$ is a function of the cell, $E_1=S-u_1(S+cG)=J_ne_1$ exactly, with
+\[
+ e_1=(1+2\theta_1)\,s-3\sqrt2\,\theta_1c^2\,s\,h_2(g)-\sqrt6\,\theta_1c^3\,h_3(g),
+\]
+a combination of single edges of colors $s$, $sh_2(g)$ and $h_3(g)$, all different from $g$. So $e_1$ is a letter vector perpendicular to $g$, with $\|e_1\|^2=r_1$ given by \eqref{eq:cubic-variance}. The entries of $E_1$ depend on $G_{ij}$ through $h_2$ and $h_3$; only the overlap with the color $g$ itself vanishes.
+
+The spectral input is $X_1=J_nx$ with $x=cg+e_1$ and $\|x\|^2=\tau:=c^2+r_1$. Write $xx^*x$ for $\sum x_Bx_{B'}x_{B''}\,BB'^*B''$ over basis letters, a combination of long scalar factors with $\|xx^*x\|^2=\tau^3$. Rule (ii) with $b_0=m/n$ and $b_1=1$ gives, up to errors,
+\[
+ M_x^\top M_x=\sqrt{b_0}\,M_{x^*x}+b_0\tau I,\qquad
+ M_xM_{x^*x}=M_{xx^*x}+b_0^{-1/2}\tau M_x ,
+\]
+because a letter pairs only with its own reverse and $\sum_Bx_B^2=\tau$. With $M_x=J_nx/\sqrt n$ we have $[s^3](X_1)=X_1X_1^\top X_1/n=\sqrt n\,M_xM_x^\top M_x$, so Theorem~\ref{thm:rules}(iii) for the propagation of errors gives
+\begin{equation}\label{eq:cube}
+ [s^3](X_1)=\sqrt{b_0}\,X_{xx^*x}+(1+b_0)\,\tau X_1+o_P(1)\quad\text{in }|\cdot|.
+\end{equation}
+Take $v_1(s)=s^3-(1+\beta)\tau s$. Then $[v_1](X_1)=\sqrt\beta\,X_{xx^*x}+o_P(1)$. In the reference $R=cG+\sqrt{r_1}N$ the same calculation, with $e_1$ replaced by $\sqrt{r_1}$ times the primitive color of $N$, gives words of length three, asymptotically orthogonal to $\sqrt{r_1}N$ and to $L$ by Theorem~\ref{thm:rules}(iii). So $v_1$ satisfies condition 2 and $h_2=\lim|L-[v_1](R)|^2=c^2+\beta\tau^3$. As a check, $\int v_1^2\,d\mu=\beta\tau^3$ from the Marchenko--Pastur moments $\tau$, $(1+\beta)\tau^2$ and $(1+3\beta+\beta^2)\tau^3$ of the singular law $\mu$ of $R/\sqrt n$. Without the correction, \eqref{eq:cube} would leave $(1+\beta)\tau e_1$ in the estimate, and $H_2$ would contain $-(1+\beta)\tau E_1$, a function of the very cell that the next entrywise step reads. Condition 2 removes exactly the component of the output along the noise letter (Section~\ref{sec:transfer}).
+
+\paragraph{Step 2: where the reused noise goes.}
+Thus $H_2=J_nw_2+o_P(1)$ with $w_2=cg-\sqrt\beta\,xx^*x$. Every word in $xx^*x$ that contains $e_1$ carries $S$. For example, at the cell $(i,j)$ the word $e_1e_1^*e_1$ sums $e_1(S_{ik},G_{ik})\,e_1(S_{lk},G_{lk})\,e_1(S_{lj},G_{lj})/\sqrt{mn}$ over rows $l\ne i$ and columns $k\ne j$. It depends on $S$ at about $mn$ cells, but never on $S_{ij}$. By Theorem~\ref{thm:rules}(iii) and Section~\ref{sec:descriptions}, long factors act at a fixed cell as independent standard normals independent of the cell variables. So at a cell $w_2=cg-\sqrt\beta\,\tau^{3/2}Z$ with $Z$ standard normal and independent of $(s,g)$. The second entrywise step reads a scalar Gaussian channel of variance $h_2$, although $H_2$ depends on all of $S$. This is \cite[(11)]{He} at step 2 for the ideal arrays.
+
+Use $u_2$ with $\theta=\theta_2$ and $h=h_2$, applied to the ideal input $J_nw_2$ in place of $H_2$. By rule (i) in the form of Section~\ref{sec:descriptions}, $S-u_2(S+J_nw_2)=J_ne_2+O_P(n^{-1/2})$, where by \eqref{eq:cubic-error}
+\[
+ e_2=(1+2\theta_2)\,s-3\theta_2h_2\,s\,\mathrm{He}_2(\hat w)-\theta_2h_2^{3/2}\,\mathrm{He}_3(\hat w),\qquad \hat w=w_2/\sqrt{h_2}=\alpha g+\alpha' Z,
+\]
+with $\alpha^2+\alpha'^2=1$. Hermite polynomials of a sum of independent Gaussians expand as
+\[
+ \mathrm{He}_2(\hat w)=\alpha^2\mathrm{He}_2(g)+2\alpha\alpha' gZ+\alpha'^2\mathrm{He}_2(Z),\quad
+ \mathrm{He}_3(\hat w)=\sum_{k=0}^3\tbinom3k\alpha^k\alpha'^{3-k}\mathrm{He}_k(g)\mathrm{He}_{3-k}(Z).
+\]
+Each product is a letter: $\mathrm{He}_2(g)$ and $\mathrm{He}_3(g)$ are single edges of colors other than $g$, $gZ$ is a combination of bundles of one $g$ edge with one long factor in parallel, $\mathrm{He}_2(Z)$ is a combination of bundles of two long factors, and so on. Multiplication by $s$ changes only the direct color. No term is a single long factor or the color $g$. This agrees with the Gaussian regression of Section~\ref{sec:completion}, by which condition 1 gives $\mathbb Ee_2=\mathbb E(e_2\psi)=0$ for every $\psi$ in the closed span of $g$ and the long factors. So the ideal noise error at step 2 is a letter vector $e_2\perp g$, with $\|e_2\|^2=r_2$ given by \eqref{eq:cubic-variance} at $\theta=\theta_2$, $h=h_2$.
+
+\paragraph{Which correlations survive, and why they do not matter.}
+The new noise error is not fresh: $\langle J_ne_2,S\rangle\to\mathbb E(e_2s)=1+2\theta_2$,
+\[
+ \langle J_ne_2,E_1\rangle\to\mathbb E(e_1e_2)=(1+2\theta_1)(1+2\theta_2)+18\theta_1\theta_2c^4+6\theta_1\theta_2c^6,
+\]
+and its entries depend on $G_{ij}$ through $\mathrm{He}_2(g)$ and $\mathrm{He}_3(g)$. These are correlations between letters, and the spectral step does not see them. In products of $M_{X_2}$ and its transpose, $X_2=J_n(cg+e_2)$, rule (ii) cancels a letter only against its own reverse, so the only numbers that enter are $\langle g,g\rangle=1$, $\langle g,e_2\rangle=0$ and $\|e_2\|^2=r_2$; repeating \eqref{eq:cube} with $x=cg+e_2$ shows this for $s^3$. A bundle $B$ made of a $g$ edge and a long factor $A$ in parallel contains a $g$ edge that could pair with an edge of $G$, but the long factor then stays active. For instance, the diagonal entries of $M_BM_{g^*}$ are $n^{-1}\sum_k g_{ik}^2X_A(i,k)$. They have mean zero, because $X_A(i,k)$ never uses the cell $(i,k)$, and the case of the count in Section~\ref{sec:rules-proof} with no isolated internal vertex and two shared vertices shows that their mean square is $O(1/n)$. This agrees with $\langle B,g\rangle=\mathbb E(g^2Z_A)=0$. Hence the spectral statistics of $L+E_2$ match those of $cG+\sqrt{r_2}N$, as Theorem~\ref{thm:general} asserts for maps in its class.
+
+\section{Gaussian comparison}\label{sec:comparison}
+This section proves Theorem~\ref{thm:general}: first on ideal arrays (Section~\ref{sec:transfer}), then on their completion in mean square.
+
+\subsection{Spectral transfer on ideal arrays}\label{sec:transfer}
+Write $\mathcal M(w)=J_n w/\sqrt n$ and extend the notation to both endpoint types with the identity convention of Section~\ref{sec:defs} for length zero. In formal multiplication, prepending a letter to a nonempty word gives tensor creation and contraction with the first letter, with exactly the two coefficients of rule (ii). Contraction uses the real inner product on letters, accounting for reversal. For an empty word use identity multiplication. Each operation depends on the two endpoint types and inner products only.
 
 Any word can itself be realized formally as a polynomial in letters. For length at least two solve rule (ii) for the concatenation, subtracting the contraction term before dividing by $\sqrt{b_j}$. Call this recursively constructed polynomial the word polynomial. It is multilinear in the ordered letter arguments (including the bilinear pairings), equivariant under isometries of their letter space and bounded in coefficients at fixed length for aspect in a compact subset of $(0,\infty)$. Word polynomials on actual M matrices equal their word realizations up to normalized Frobenius error $O_P(n^{-1/2+\epsilon})$ for every $\epsilon>0$. This follows by rule (ii), part (iii) and induction. Use the \emph{actual} aspect for these error rates.
 
 Thus a fixed product of realized words expands by replacing them by word polynomials and then multiplying letters from right to left using rule (ii). Each replacement or propagation costs only $n^\epsilon$ per operation with high probability for every $\epsilon>0$, by part (iii), including for word polynomials. Hence the total error remains $O_P(n^{-1/2+\epsilon})$ for every $\epsilon>0$. For a transpose one may start directly from the reversed word. All these assertions refer to normalized Frobenius norm in M units, equivalent on row-to-column outputs to $|\cdot|$ in physical units. Limiting aspect instead of actual aspect gives $o_P(1)$ error, or the same power rate if $m/n-\beta=O(n^{-1/2})$, since the coefficients are smooth there.
 
 \paragraph{Changing the noise direction.}
-Let $\lambda$ be a finite combination of odd pure $g$ words and $e$ a letter vector orthogonal to $g$. The formal expansion of $[f](J_n(\lambda+e))$ for odd polynomial $f$ uses just alternating products of the input in M units and its transpose, converted back by $\sqrt n$. Therefore it uses only tensors over the two directions $g,e$, even when $e$ has bundles whose component factors involve $g$ or other letters. Rule (ii) never enters a letter to contract one branch separately. To see the consequence, give the tensor of $k$ letters the product inner product and take different lengths orthogonal. By Lemma~\ref{lem:rules}(iii) this is the limiting inner product of the corresponding row-to-column arrays for odd $k$. Applying the same letter isometry to every slot preserves these products. It commutes with creation by concatenation and with deletion, since deletion uses only the inner product of the two adjacent letters. Induction over the word polynomials therefore intertwines all the products in this expansion. An isometry fixing $g$ and sending $e$ to $\|e\|$ times a new independent normal color intertwines this entire expansion. Part (iii) now gives matching limits of the norms and overlaps of the outputs and inputs, in particular for the test against $J_n e$. This is joint information about the signal and the denoised estimate.
+Let $\lambda$ be a finite combination of odd pure $g$ words and $e$ a letter vector orthogonal to $g$. The formal expansion of $[f](J_n(\lambda+e))$ for odd polynomial $f$ uses just alternating products of the input in M units and its transpose, converted back by $\sqrt n$. Therefore it uses only tensors over the two directions $g,e$, even when $e$ has bundles whose component factors involve $g$ or other letters. Rule (ii) never enters a letter to contract one branch separately. To see the consequence, give the tensor of $k$ letters the product inner product and take different lengths orthogonal. By Theorem~\ref{thm:rules}(iii) this is the limiting inner product of the corresponding row-to-column arrays for odd $k$. Applying the same letter isometry to every slot preserves these products. It commutes with creation by concatenation and with deletion, since deletion uses only the inner product of the two adjacent letters. Induction over the word polynomials therefore intertwines all the products in this expansion. An isometry fixing $g$ and sending $e$ to $\|e\|$ times a new independent normal color intertwines this entire expansion. Part (iii) now gives matching limits of the norms and overlaps of the outputs and inputs, in particular for the test against $J_n e$. This is joint information about the signal and the denoised estimate.
 
 For every $k\ge1$ the $2k$-th empirical singular moment of $X/\sqrt n$ equals
 \[\langle X,[s^{2k-1}](X)\rangle_F/(mn).\]
-These moments thus have the same limits on both sides. The pure $g$ sum is, up to the preceding approximation, an odd spectral polynomial of $G$, since its word polynomials involve just the alternating letters $g,g^*$. In the Gaussian reference this gives a compact support bound for the limiting law. Here are details. At actual aspect the approximating polynomials have bounded coefficients. Both $G/\sqrt n$ and the independent Gaussian matrix divided by $\sqrt n$ have operator norm bounded by a fixed constant with probability tending to one, by taking $1/4$-nets of both spheres of sizes at most $9^m,9^n$ and a Gaussian tail union bound. Replacing the pure word sum by its polynomial in each fixed moment costs $o_P(1)$ as above. A common exponential bound in $k$ therefore holds on limiting even moments. Tightness, passage of moments using higher moments, and determinacy for compactly supported measures on $[0,\infty)$ give the common limit, also for all nonnegative integer moments and $W_2$. This proves the spectral transfer assertion. The argument also shows convergence for continuous functions of polynomial growth on these ideal inputs.
-\section{Proof of the comparison theorem}
+These moments thus have the same limits on both sides. The pure $g$ sum is, up to the preceding approximation, an odd spectral polynomial of $G$, since its word polynomials involve just the alternating letters $g,g^*$. In the Gaussian reference this gives a compact support bound for the limiting law. Here are details. At actual aspect the approximating polynomials have bounded coefficients. Both $G/\sqrt n$ and the independent Gaussian matrix divided by $\sqrt n$ have operator norm bounded by a fixed constant with probability tending to one, by taking $1/4$-nets of both spheres of sizes at most $9^m,9^n$ and a Gaussian tail union bound. Replacing the pure word sum by its polynomial in each fixed moment costs $o_P(1)$ as above. A common exponential bound in $k$ therefore holds on limiting even moments. Tightness, passage of moments using higher moments, and determinacy for compactly supported measures on $[0,\infty)$ give the common limit, also for all nonnegative integer moments and $W_2$. This proves the spectral transfer assertion on ideal inputs. The argument also shows convergence for continuous functions of polynomial growth on these ideal inputs.
+
+\subsection{Realizations of the completed space}\label{sec:completion}
 We pass to the completion in mean square before iterating. This order matters because a perturbation small in mean square may have large high powers.
-\subsection{Realizations of the completed space}
 
-On a common cell use $g$ standard normal, independent of the actual $S$. For $S$ take an increasing sequence of finite measurable partitions generating its Borel sigma field (for example truncate dyadic intervals with increasing range). Extend orthonormal bases of the associated step spaces successively, omitting null bins and starting with 1. The union consists of bounded functions, has dense span and is an algebra in finite span. Tensor with the Hermite basis for $g$. For a reference copy one can adjoin another independent standard Gaussian $N$ with its Hermites. All of Section~3 applies to these cell algebras.
+On a common cell use $g$ standard normal, independent of the actual $S$. For $S$ take an increasing sequence of finite measurable partitions generating its Borel sigma field (for example truncate dyadic intervals with increasing range). Extend orthonormal bases of the associated step spaces successively, omitting null bins and starting with 1. The union consists of bounded functions, has dense span and is an algebra in finite span. Tensor with the Hermite basis for $g$. For a reference copy one can adjoin another independent standard Gaussian $N$ with its Hermites. All of Section~\ref{sec:graphs} applies to these cell algebras.
 
-Complete the word space of Section~4.1, including a separate constant scalar coordinate when needed. Call $X_n$ a realization of $w$ if for finite approximants $w_k\to w$
+Complete the word space of Section~\ref{sec:descriptions}, including a separate constant scalar coordinate when needed. Call $X_n$ a realization of $w$ if for finite approximants $w_k\to w$
 \[
  \lim_{k\to\infty}\limsup_n
  \Pr\{|X_n-J_n w_k|>\epsilon\}=0\quad(\epsilon>0).
 \]
 One sequence suffices for every sequence by asymptotic isometry on finite spans. Linear combinations are realizations, and normalized inner products of realizations converge to the Hilbert inner products by the triangle inequality and polarization. In particular the definition is unchanged on modifying an array by $o_P(1)$ in $|\cdot|$. We only use this language for arrays already defined, not as a choice of canonical representatives.
 
-In the scalar description the complete space with constant is the full $L^2$ of $S,g,(Z_A)_A$ with independent Gaussian coordinates and independent $S$. This follows by finite-product density, Hermite completeness and the one-to-one correspondence of Section~4.1. Finite combinations have their predicted joint empirical laws in $W_2$. Indeed one can first use polynomial tests on the finite Gaussian list within each bin of the common partition, as in Section~4.1. The bin indicators here belong to the cell algebra. Gaussian determinacy, mixed moments and the inverse Hermite representation prove the assertion. Finite tuples of arbitrary realizations inherit the joint assertion by coupling at the same empirical cell, using the sum of the squared $|\cdot|$ distances as a bound on squared transport cost, then passing to the limit in Hilbert norm. The actual $S$ realizes the corresponding variable by step approximation and the law of large numbers. Any continuous at-most-linear function of a fixed finite tuple realizes the scalar function on the limiting variables. To see this, adjoin any finite ideal test to the joint empirical law. Integrals of continuous functions of at most quadratic growth converge under $W_2$, so the squared distance of the transformed array to the test converges to the corresponding squared scalar distance. Approximate the scalar output by such tests.
+In the scalar description the complete space with constant is the full $L^2$ of $S,g,(Z_A)_A$ with independent Gaussian coordinates and independent $S$. This follows by finite-product density, Hermite completeness and the one-to-one correspondence of Section~\ref{sec:descriptions}. Finite combinations have their predicted joint empirical laws in $W_2$. Indeed one can first use polynomial tests on the finite Gaussian list within each bin of the common partition, as in Section~\ref{sec:descriptions}. The bin indicators here belong to the cell algebra. Gaussian determinacy, mixed moments and the inverse Hermite representation prove the assertion. Finite tuples of arbitrary realizations inherit the joint assertion by coupling at the same empirical cell, using the sum of the squared $|\cdot|$ distances as a bound on squared transport cost, then passing to the limit in Hilbert norm. The actual $S$ realizes the corresponding variable by step approximation and the law of large numbers. Any continuous at-most-linear function of a fixed finite tuple realizes the scalar function on the limiting variables. To see this, adjoin any finite ideal test to the joint empirical law. Integrals of continuous functions of at most quadratic growth converge under $W_2$, so the squared distance of the transformed array to the test converges to the corresponding squared scalar distance. Approximate the scalar output by such tests.
 
 Write $\mathcal H$ for the closed linear span of $g$ and the long factors and $\mathcal E$ for its orthogonal complement in the centered space. The latter consists precisely of the letter space perpendicular to $g$. We can now prove the scalar comparison for continuous maps. Given $w\in\mathcal H$ of variance $h>0$, the centered scalar channel error orthogonal to $w$ belongs to $\mathcal E$, by Gaussian regression against every direction in $\mathcal H$. This uses independence from $S$, and no cross-time independence.
 
-\subsection{Realizing the signal}
+\subsection{Realizing the signal}\label{sec:signal}
+Sample the ordered singular values of $L/\sqrt n$ independently of $G,S,N$. Use the singular vectors of $G$ in the same order to realize $L$ at those values. This is exact in law by bi-orthogonal invariance. For example the Gaussian singular value decomposition can be generated using independent Haar left and right factors and independent ordered values, and conditional on any ordered spectrum the invariant law on its orbit is unique, also with repetitions and zeros. There is no assertion that $G$ is independent of $L$ in this coupling.
 
-Sample the ordered singular values of $L/\sqrt n$ independently of $G,S,N$. Use the singular vectors of $G$ in the same order to realize $L$ at those values. This is exact in law by bi-orthogonal invariance. For example the Gaussian SVD can be generated using independent Haar left and right factors and independent ordered values, and conditional on any ordered spectrum the invariant law on its orbit is unique, also with repetitions and zeros. There is no assertion that $G$ is independent of $L$ in this coupling.
-
-Let $a$ be the quantile of the limiting law of the $m$ singular values of $G/\sqrt n$, and $b$ the quantile for the target. The first law is compactly supported and atomless by the Marchenko--Pastur law~\cite{MP} with ratio $\beta\le1$ and the square-root change of variable. The Gaussian operator bound in Section~4 gives convergence of empirical quantiles in every finite $L^p$ in probability. The target quantiles converge in $L^2$ in probability by assumption. For any odd polynomial $q$, the coupling gives
+Let $a$ be the quantile of the limiting law of the $m$ singular values of $G/\sqrt n$, and $b$ the quantile for the target. The first law is compactly supported and atomless by the Marchenko--Pastur law~\cite{MP} with ratio $\beta\le1$ and the square-root change of variable. The Gaussian operator bound in Section~\ref{sec:transfer} gives convergence of empirical quantiles in every finite $L^p$ in probability. The target quantiles converge in $L^2$ in probability by assumption. For any odd polynomial $q$, the coupling gives
 \[|L-[q](G)|^2 \to \int_0^1 |b(t)-q(a(t))|^2\,dt.\]
 Signs of the polynomial values are retained in this equality. Odd polynomials approximate $b$ in this formula. Indeed $a$ generates the uniform variable by its continuous distribution function, so $b$ is a measurable function of $a$. Approximate in $L^2$ by continuous functions vanishing at zero (no atom there), extend oddly and approximate uniformly on the compact symmetric interval by odd polynomials.
 
-By Section~4.2, each polynomial produces a finite pure $g$ word vector. The vectors for an approximating sequence are Cauchy by the same quantile calculation applied to differences and Section~4's isometry. Thus $L$ realizes a vector $\lambda$ in the closed span of the odd pure $g$ words, a subspace of $\mathcal H$.
+By Section~\ref{sec:transfer}, each polynomial produces a finite pure $g$ word vector. The vectors for an approximating sequence are Cauchy by the same quantile calculation applied to differences and the isometry of Section~\ref{sec:transfer}. Thus $L$ realizes a vector $\lambda$ in the closed span of the odd pure $g$ words, a subspace of $\mathcal H$.
 
-\subsection{Spectral transfer on the completion}
-
+\subsection{Spectral transfer on the completion}\label{sec:transfer-completion}
 Suppose $E$ realizes $e\in\mathcal E$, $r=\|e\|^2>0$. Compare $X=L+E$ with $R=L+\sqrt r N$. Choose finite pure $g$ sums $\lambda_k\to\lambda$ and finite letter sums $e_k\to e$ perpendicular to $g$, rescaled to norm $\sqrt r$ (discard a finite initial segment if necessary). Use
 \[X_k=J_n(\lambda_k+e_k),\qquad R_k=J_n\lambda_k+\sqrt r N.\]
-Indices $n$ are suppressed. For each $k$ the two have identical limiting normalized singular law $\mu_k$ by Section~4. By Mirsky's inequality~\cite{Mirsky} the $W_2$ distance between empirical normalized singular laws is at most the $|\cdot|$ distance. Consequently $\mu_k$ is Cauchy and $X,R$ both have normalized singular laws tending in $W_2$ to its limit $\mu$. This law has compact support since in the reference one can clip the singular values of $L/\sqrt n$ above a fixed bound larger than the limiting support at cost $o_P(1)$ in $|\cdot|$ on physical arrays. Then use the Gaussian operator bound. We do not infer the absence of individual outliers on $X$.
+Indices $n$ are suppressed. For each $k$ the two have identical limiting normalized singular law $\mu_k$ by Section~\ref{sec:transfer}. By Mirsky's inequality~\cite{Mirsky} the $W_2$ distance between empirical normalized singular laws is at most the $|\cdot|$ distance. Consequently $\mu_k$ is Cauchy and $X,R$ both have normalized singular laws tending in $W_2$ to its limit $\mu$. This law has compact support since in the reference one can clip the singular values of $L/\sqrt n$ above a fixed bound larger than the limiting support at cost $o_P(1)$ in $|\cdot|$ on physical arrays. Then use the Gaussian operator bound. We do not infer the absence of individual outliers on $X$.
 
-For fixed $k$, $[v](X_k)$ realizes a vector $z_k$ in the closed span of odd words over the directions $g,e_k$. Indeed approximate $v$ by odd polynomials in $L^2(\mu_k)$ by continuous odd extension and uniform approximation. Each polynomial has a finite word output by Section~4, and the squared distance between two polynomial outputs tends to the squared $L^2(\mu_k)$ distance, as does the distance between a polynomial and $v$, using all moment convergence on these \emph{finite ideal inputs}. This constructs $z_k$ by completion. The same is true for $R_k$. Isometry under the replacement $e_k\mapsto\sqrt r N$ holds for these outputs, including overlaps with both inputs, by the polynomial case and continuity. In particular the projection of $z_k$ on the entire letter space belongs to $\operatorname{span}\{g,e_k\}$.
+For fixed $k$, $[v](X_k)$ realizes a vector $z_k$ in the closed span of odd words over the directions $g,e_k$. Indeed approximate $v$ by odd polynomials in $L^2(\mu_k)$ by continuous odd extension and uniform approximation. Each polynomial has a finite word output by Section~\ref{sec:transfer}, and the squared distance between two polynomial outputs tends to the squared $L^2(\mu_k)$ distance, as does the distance between a polynomial and $v$, using all moment convergence on these \emph{finite ideal inputs}. This constructs $z_k$ by completion. The same is true for $R_k$. Isometry under the replacement $e_k\mapsto\sqrt r N$ holds for these outputs, including overlaps with both inputs, by the polynomial case and continuity. In particular the projection of $z_k$ on the entire letter space belongs to $\operatorname{span}\{g,e_k\}$.
 
 We justify the passage from $X_k$ to $X$, and identically for the reference. For any error tolerance choose a bounded Lipschitz function $p$ vanishing at zero approximating $v$ in $L^2(\mu)$, using piecewise linear approximation on compact support. The squared discrepancy between $[p]$ and $[v]$ at $X$ tends to this squared norm. At $X_k$ it tends to the analogous squared norm for $\mu_k$, converging to the same number by $W_2$. For the middle comparison,
 \[|[p](X)-[p](X_k)|\le\operatorname{Lip}(p)|X-X_k|.\]
-Indeed extend oddly and apply the scalar function to the symmetric off-diagonal dilations scaled by $1/\sqrt n$. In the two eigenbases squared Frobenius distances sum squared eigenvalue differences weighted by squared overlaps, both before and after the scalar map. The factors for the two blocks cancel. Fix $p$ before taking $k$ large, so its Lipschitz constant need not be uniform. This proves convergence of $[v](X_k)$ to $[v](X)$ in the iterated probability sense of Section~5.1.
+Indeed extend oddly and apply the scalar function to the symmetric off-diagonal dilations scaled by $1/\sqrt n$. In the two eigenbases squared Frobenius distances sum squared eigenvalue differences weighted by squared overlaps, both before and after the scalar map. The factors for the two blocks cancel. Fix $p$ before taking $k$ large, so its Lipschitz constant need not be uniform. This proves convergence of $[v](X_k)$ to $[v](X)$ in the iterated probability sense of Section~\ref{sec:completion}.
 
 It follows that the $z_k$ are Cauchy by asymptotic isometry (compare any two large indices through $[v](X)$). Their limit $z$ is realized by $[v](X)$ by the same triangle inequality. Its letter projection lies in $\operatorname{span}\{g,e\}$ since the orthogonal directions converge and their norms are fixed. Norms, signal overlaps and noise overlaps match those of $[v](R)$ by passage to the limit on both sides. This proves reference existence and the risk comparison for every stated $v$, without imposing orthogonality on a test function.
 
-\subsection{Closing the recursion}
+\subsection{Closing the recursion}\label{sec:closing}
+Initialize with Section~\ref{sec:signal}. Given a realization in $\mathcal H$ with the specified norm, Section~\ref{sec:completion} gives the scalar assertion and a realization in $\mathcal E$ with squared norm $r_j$. Apply Section~\ref{sec:transfer-completion}. The corrected spectral map has zero limiting reference overlap with the Gaussian perturbation, so its letter projection is perpendicular to $e$. Only $g$ remains in that projection. Thus $L-[v_j](L+E_j)$ realizes a vector in $\mathcal H$ with the required next squared norm by the reference risk identity. This completes the induction. All approximations are at a fixed step with fixed functions. This proves Theorem~\ref{thm:general}.\hfill\qed
 
-Initialize with Section~5.2. Given a realization in $\mathcal H$ with the specified norm, Section~5.1 gives the scalar assertion and a realization in $\mathcal E$ with squared norm $r_j$. Apply Section~5.3. The corrected spectral map has zero limiting reference overlap with the Gaussian perturbation, so its letter projection is perpendicular to $e$. Only $g$ remains in that projection. Thus $L-[v_j](L+E_j)$ realizes a vector in $\mathcal H$ with the required next squared norm by the reference risk identity. This completes the induction. All approximations are at a fixed step with fixed functions. This proves Theorem~\ref{thm:general}.
-\section{The independent Gaussian calculation}
-We derive the reference identities to specify the normalization and the behavior at the edges. The estimator and channel risk are due to earlier work~\cite{Troiani,He}. Numbers (2)--(13) in the discussion of the iteration refer to \cite{He}.
-\subsection{Reference resolvent}
+\section{Gaussian reference channels}\label{sec:reference}
+We derive the reference identities to specify the normalization and the behavior at the edges of the spectrum. The estimator and channel risk are due to earlier work~\cite{Troiani,He}. Numbers (2)--(13) in the discussion of the iteration refer to \cite{He}. The derivation below is self-contained: it computes the overlaps and the risk of the specified shrinker directly and does not use any optimality property of that shrinker.
 
-Write $B=L/\sqrt n$, $Z=\sqrt{\tau/n}\,N$, $T=B+Z$. Let $\nu$ be the limiting singular law of $B$. We can clip $B$ above a constant greater than the maximum of the support of $\nu$, at $o_P(1)$ cost in normalized physical Frobenius norm. The limiting singular law is unchanged by Mirsky and, for the same continuous at-most-linear test vanishing at zero, the outputs differ by $o_P(1)$ by the Lipschitz approximation argument in Section~5.3. The overlaps transfer as well. Use Section~5.3 for existence of deterministic reference limits. That part for any $\tau>0$ can take $e$ a perpendicular letter of norm $\sqrt\tau$, for example a second independent Gaussian in an enlarged cell.
+\subsection{Reference resolvent}\label{sec:resolvent}
+Write $B=L/\sqrt n$, $Z=\sqrt{\tau/n}\,N$, $T=B+Z$. Let $\nu$ be the limiting singular law of $B$. We can clip $B$ above a constant greater than the maximum of the support of $\nu$, at $o_P(1)$ cost in normalized physical Frobenius norm. The limiting singular law is unchanged by Mirsky and, for the same continuous at-most-linear test vanishing at zero, the outputs differ by $o_P(1)$ by the Lipschitz approximation argument in Section~\ref{sec:transfer-completion}. The overlaps transfer as well. Use Section~\ref{sec:transfer-completion} for existence of deterministic reference limits. That part for any $\tau>0$ can take $e$ a perpendicular letter of norm $\sqrt\tau$, for example a second independent Gaussian in an enlarged cell.
 
-For $\Im z=\eta>0$, let $Q=(zI-\mathcal B-\mathcal Z)^{-1}$ with calligraphic letters denoting symmetric off-diagonal dilations. Put $g_n=m^{-1}\operatorname{Tr}Q_{11}$ and $h_n=n^{-1}\operatorname{Tr}Q_{22}$. The SVD and Section~5.3 give convergence in probability to
+For $\Im z=\eta>0$, let $Q=(zI-\mathcal B-\mathcal Z)^{-1}$ with calligraphic letters denoting symmetric off-diagonal dilations. Put $g_n=m^{-1}\operatorname{Tr}Q_{11}$ and $h_n=n^{-1}\operatorname{Tr}Q_{22}$. The singular value decomposition and Section~\ref{sec:transfer-completion} give convergence in probability to
 \[g(z)=\int\frac{1}{z-x}\,\widehat\mu(dx),\qquad h(z)=\beta g(z)+(1-\beta)/z,\]
 where $\widehat\mu$ symmetrizes $\mu$. The resolvent norm is at most $1/\eta$ so the trace limits hold in mean as well.
 
@@ -327,12 +434,11 @@ Differentiate $Q$ in $Z_{i\alpha}$ to obtain $Q(e_i e_{\bar\alpha}^\top+e_{\bar\
 \]
 where $\mathbb E_B$ means expectation given $B$. The second summand has operator norm at most $2\tau/(n\eta^2)$. Replace the diagonal by $D=\operatorname{diag}(\tau h I_m,\tau\beta g I_n)$ at vanishing expected operator-norm cost. Taking normalized first-block trace gives the second identity. In the resolvent equation this yields
 \[\mathbb E_B Q=(zI-\mathcal B-D)^{-1}+o_{L^1({\rm op})}(1)\]
-by multiplying by the displayed inverse, of norm at most $1/\eta$ by the imaginary-part bound. Taking first-block trace and using the SVD of $B$ proves the first identity.
+by multiplying by the displayed inverse, of norm at most $1/\eta$ by the imaginary-part bound. Taking first-block trace and using the singular value decomposition of $B$ proves the first identity.
 
 For $\beta<1$ the support of $\mu$ stays away from zero. On $\|T\|_{\rm op}\le K$ for sufficiently large fixed $K$ (probability tending to one by the Gaussian net bound), a least singular value below $\delta$ gives a point in a $\delta/K$-net of the left unit sphere with $\|T^\top u\|\le2\delta$. For fixed $u$ conditional on $B$, the Gaussian vector has independent coordinates of variance $\tau/n$ with arbitrary means. Maximum density times ball volume bounds this probability by $(C_\tau\delta)^n$. The net size is at most $(1+2K/\delta)^m$, so sufficiently small fixed $\delta$ works by $m/n\to\beta<1$.
 
-\subsection{Boundary values}
-
+\subsection{Boundary values}\label{sec:boundary}
 Write $v=-\Im g>0$, $c=\tau(1-\beta)$ and $k_x=(b-c/z-x^2/b)^{-1}$. For $\beta=1$ drop $c/z$ everywhere. Taking imaginary parts in R1 gives
 \[\int |k_x|^2(1+x^2/|b|^2)\,\nu(dx)
  \le\frac{v}{\eta+\tau\beta v}\le\frac1{\tau\beta}.\]
@@ -344,19 +450,17 @@ Two distinct nonzero cluster values $b_1,b_2$ would give by subtraction
 \[\frac1{\tau\beta}=\int k^{(1)}_x k^{(2)}_x(1+x^2/(b_1 b_2))\,\nu(dx).\]
 Equality in complex Cauchy--Schwarz forces the two vectors to be conjugates with multiplier one. Taking ratios of the components for $x>0$ gives $b_1=\overline{b_2}$, impossible for distinct points of the closed upper half-plane. Positive signal power guarantees positive mass at $x>0$. There is at most one nonzero cluster value and connectedness makes the set a singleton even if zero is possible. At the excluded point use the support gap. This proves continuous extension of $g$ to the boundary (approximate each boundary point by an interior point).
 
-The Poisson kernel identity for $-\Im g$ gives the continuous compactly supported density $w=-\Im g(\cdot+i0)/\pi$ of $\widehat\mu$ by testing against continuous compact functions and passing to the limit. Thus $\rho(s)=2w(s)$ on $[0,\infty)$. Also $H=\Re g(\cdot+i0)$ is the principal value Hilbert transform. Indeed the difference of $u/(u^2+\eta^2)$ and $\mathbf{1}_{|u|>\eta}/u$ is an odd dilate of an integrable function with integral zero, so its convolution with $w$ tends uniformly to zero. For $\beta=1$, $H(0)=0$ by symmetry. For $\beta<1$ use the gap to interpolate to zero. On each bounded gap of the support we may interpolate linearly between endpoint values, and above the top edge extend constantly. Continuity is preserved even at accumulations of gaps by uniform continuity on the compact support. Any bounded continuous extension with value zero at zero gives the same limits by Section~5.3, since the extensions agree in $L^2(\mu)$. In the rectangular case $\beta<1$, the choice zero makes the singular map unambiguous on null spaces. If one takes the nondecreasing extension described in \cite[Appendix A]{He}, interpolation from zero to the first edge leaves its on-support values unchanged.
+The Poisson kernel identity for $-\Im g$ gives the continuous compactly supported density $w=-\Im g(\cdot+i0)/\pi$ of $\widehat\mu$ by testing against continuous compact functions and passing to the limit. Thus $\rho(s)=2w(s)$ on $[0,\infty)$. Also $H=\Re g(\cdot+i0)$ is the principal value Hilbert transform. Indeed the difference of $u/(u^2+\eta^2)$ and $\mathbf{1}_{|u|>\eta}/u$ is an odd dilate of an integrable function with integral zero, so its convolution with $w$ tends uniformly to zero. For $\beta=1$, $H(0)=0$ by symmetry. For $\beta<1$ use the gap to interpolate to zero. On each bounded gap of the support we may interpolate linearly between endpoint values, and above the top edge extend constantly. Continuity is preserved even at accumulations of gaps by uniform continuity on the compact support. Any bounded continuous extension with value zero at zero gives the same limits by Section~\ref{sec:transfer-completion}, since the extensions agree in $L^2(\mu)$. In the rectangular case $\beta<1$, the choice zero makes the singular map unambiguous on null spaces. If one takes the nondecreasing extension described in \cite[Appendix A]{He}, interpolation from zero to the first edge leaves its on-support values unchanged.
 
-
-\subsection{Reference orthogonality and risk}
-
+\subsection{Reference orthogonality and risk}\label{sec:risk}
 Use normalized physical inner products $\langle A,B\rangle=(mn)^{-1}\sum A_{ij}B_{ij}$, extended bilinearly to complex tests. Set $d(s)=s-f(s)$ on the positive support. For any continuous at-most-linear test $q$ vanishing at zero, we claim
 \[\lim\langle [q](R),\sqrt\tau N\rangle=\int q(s)d(s)\,\mu(ds) \tag{R2}\]
 in probability, with $R=\sqrt n T$.
 
-For $q_z(s)=s/(z^2-s^2)$ the left side at finite dimension equals $m^{-1}\operatorname{Tr}(ZQ_{21})$. It has a deterministic probability limit by Section~5.3 applied to real and imaginary parts and is uniformly integrable by boundedness of $q_z$ and the Gaussian second moment. Its limit is $\tau gh$ by R1. For the right side use
+For $q_z(s)=s/(z^2-s^2)$ the left side at finite dimension equals $m^{-1}\operatorname{Tr}(ZQ_{21})$. It has a deterministic probability limit by Section~\ref{sec:transfer-completion} applied to real and imaginary parts and is uniformly integrable by boundedness of $q_z$ and the Gaussian second moment. Its limit is $\tau gh$ by R1. For the right side use
 \[\int q_z(s)/s\,\mu(ds)=g(z)/z,\qquad
 2\int q_z(s)H(s)\,\mu(ds)=g(z)^2.\]
-For the latter, on the symmetrized law replace $q_z(x)$ by $1/(z-x)$ since its odd part is $q_z$. Truncate the Hilbert kernel symmetrically and exchange the two integration variables. The quotient of the difference of the two Cauchy kernels by $x-y$ is $1/((z-x)(z-y))$. Removing the truncation uses Section~6.2 and absence of atoms. The two integrals yield exactly $\tau gh$.
+For the latter, on the symmetrized law replace $q_z(x)$ by $1/(z-x)$ since its odd part is $q_z$. Truncate the Hilbert kernel symmetrically and exchange the two integration variables. The quotient of the difference of the two Cauchy kernels by $x-y$ is $1/((z-x)(z-y))$. Removing the truncation uses Section~\ref{sec:boundary} and absence of atoms. The two integrals yield exactly $\tau gh$.
 
 Both sides of R2 are continuous in the test's $L^2(\mu)$ norm by Cauchy, using $W_2$ convergence to identify the limiting squared norm for each fixed test. The span of the $q_z$ is dense there. Indeed orthogonality to all $q_z$ gives zero integrals against every positive odd power by expansion at infinity, and odd polynomials are dense by compact support and no atom at zero. This proves R2.
 
@@ -364,11 +468,10 @@ Since $\int s^2\,d\mu=p+\tau$ and $\int s d(s)\,\mu(ds)=\tau$ by the independent
 \[\lim\langle [q](R),L\rangle=\int q f\,d\mu.\]
 In particular the squared risk of $[f]$ tends to $M=p-\int f^2\,d\mu=\tau-\int d^2\,d\mu$. To evaluate the last integral note that
 \[\int H^2\,d\mu=\frac{\pi^2}{12}\int_0^\infty \rho^3\,ds.\]
-Indeed integrate $g(z)^3$ along a horizontal line in the upper half-plane and close upward. The integral is zero by $O(|z|^{-3})$ decay. Pass to the boundary by the uniform bound and compact-support tail estimate, then take imaginary parts of $(H-i\pi w)^3$. For $\beta<1$ the cross integral $\int H(s)/s\,\mu(ds)$ is zero by symmetrizing, exchanging the two variables in the truncated Hilbert integral and using $(1/x-1/y)/(x-y)=-1/(xy)$, the gap and symmetry. Thus $M$ has precisely the formula in the statement.
+Indeed integrate $g(z)^3$ along a horizontal line in the upper half-plane and close upward. The integral is zero by $O(|z|^{-3})$ decay. Pass to the boundary by the uniform bound and compact-support tail estimate, then take imaginary parts of $(H-i\pi w)^3$. For $\beta<1$ the cross integral $\int H(s)/s\,\mu(ds)$ is zero by symmetrizing, exchanging the two variables in the truncated Hilbert integral and using $(1/x-1/y)/(x-y)=-1/(xy)$, the gap and symmetry. Thus $M$ has precisely the formula \eqref{eq:risk}.
 
-\subsection{Substitution in He et al.}
-
-The preceding calculation is in singular units $\sigma/\sqrt n$. He et al. (6)--(8) use $\sigma/\sqrt{np}$ in the shrinker. Thus $f(s)=\sqrt p\,\widehat f_{\beta,\tau}(s/\sqrt p)$ on the support, and the bracket in our expression for $M$ equals $1/p$ times theirs by change of variables. Equation (12) uses our $\sqrt n$ convention. The choice of continuous bounded extension agreeing on the support is immaterial in Section~5.3, with value zero at zero. All reference identities here are probability limits. Where the left side of their (8) is used as a limit of expectations, impose uniform integrability of $|L|^2$ (e.g. a deterministic scaled operator bound), which suffices by boundedness of $f$. The explicit right side needs no such assumption.
+\subsection{Correction algebra and the proof of Theorem~\ref{thm:he}}\label{sec:substitution}
+The preceding calculation is in singular units $\sigma/\sqrt n$. He et al.\ (6)--(8) use $\sigma/\sqrt{np}$ in the shrinker. Thus $f(s)=\sqrt p\,\widehat f_{\beta,\tau}(s/\sqrt p)$ on the support, and the bracket in our expression for $M$ equals $1/p$ times theirs by change of variables. Equation (12) uses our $\sqrt n$ convention. The choice of continuous bounded extension agreeing on the support is immaterial in Section~\ref{sec:transfer-completion}, with value zero at zero. All reference identities here are probability limits. Where the left side of their (8) is used as a limit of expectations, impose uniform integrability of $|L|^2$ (for example a deterministic scaled operator bound), which suffices by boundedness of $f$. The explicit right side needs no such assumption.
 
 For scalar channel variance $h>0$, write $s$ for the scalar prior draw. Then $F(y)=\mathbb E[s\mid s+\sqrt h Z=y]$ for standard normal $Z$ is continuous and has at most linear growth for \emph{any} finite-variance prior. The Gaussian kernel denominator is bounded below by $c\exp(-(|y|+A)^2/(2h))$ from positive mass $c$ on $[-A,A]$. For $|s|>2|y|+A$ the numerator's kernel is at most that exponential, bounding the tail contribution by $\mathbb E|s|/c$. The remainder is bounded by $2|y|+A$. Continuity follows by dominated convergence and the strictly positive denominator. Centering and posterior orthogonality give $\mathbb E F(R_s)=0$ and
 \[
@@ -377,11 +480,12 @@ For scalar channel variance $h>0$, write $s$ for the scalar prior draw. Then $F(
  \qquad R_s=s+\sqrt h Z.
 \]
 
-For either channel, write $P$ for its signal power, $t$ for its input noise variance and $M$ for its raw risk. In the reference inner products the estimate has squared norm and signal overlap $P-M$, input overlap $P$ and noise overlap $M$. Thus $a=M/t$ and the corrected output $(F-aR)/(1-a)$ has zero noise overlap and squared error $tM/(t-M)$ by expansion. The denominator is positive since $P^2\le (P-M)(P+t)$ implies $M\le Pt/(P+t)<t$. Scalar corrected errors are centered. Therefore the scalar and spectral corrected functions in (2)--(3) satisfy Theorem~\ref{thm:general} with exactly (10), starting at $p$. Its entry law is (11), the Gaussian spectral comparison is (12), and its test-risk conclusion applied to the uncorrected spectral function is (13). To finish the proof of Theorem~\ref{thm:he}, we check that no channel variance vanishes at a finite step. This argument is for deterministic channel parameters at fixed depth.
-\subsection{Strict positivity at finite times}
+For either channel, write $P$ for its signal power, $t$ for its input noise variance and $M$ for its raw risk. In the reference inner products the estimate has squared norm and signal overlap $P-M$, input overlap $P$ and noise overlap $M$. Thus $a=M/t$ and the corrected output $(F-aR)/(1-a)$ has zero noise overlap and squared error $tM/(t-M)$ by expansion. The denominator is positive since $P^2\le (P-M)(P+t)$ implies $M\le Pt/(P+t)<t$. Scalar corrected errors are centered. Therefore the scalar and spectral corrected functions in (2)--(3) satisfy Theorem~\ref{thm:general} with exactly (10), starting at $p$. Its entry law is (11), the Gaussian spectral comparison is (12), and its test-risk conclusion applied to the uncorrected spectral function is (13). To finish the proof of Theorem~\ref{thm:he}, Section~\ref{sec:positivity} checks that no channel variance vanishes at a finite step. This argument is for deterministic channel parameters at fixed depth.
+
+\subsection{Strict positivity at finite times}\label{sec:positivity}
 In the scalar channel of positive variance the posterior is equivalent to the nondegenerate prior at every observation, since the likelihood is strictly positive. The posterior variance is strictly positive. The raw scalar risk is its mean.
 
-For the spectral channel the raw risk $M$ in Section~6 is also positive. As in Section~6.1 work with the clipped signal $B=L/\sqrt n$, whose operator norm is bounded, and $T=B+Z$ with $Z$ of independent Gaussian entries of variance $\tau/n$. A spectral estimate $F=[f](R)/\sqrt n$ satisfies $FT^\top=TF^\top$. If $M=0$, then $\|B-F\|_F/\sqrt m\to0$ in probability by Section~6 and hence
+For the spectral channel the raw risk $M$ of Section~\ref{sec:risk} is also positive. As in Section~\ref{sec:resolvent} work with the clipped signal $B=L/\sqrt n$, whose operator norm is bounded, and $T=B+Z$ with $Z$ of independent Gaussian entries of variance $\tau/n$. A spectral estimate $F=[f](R)/\sqrt n$ satisfies $FT^\top=TF^\top$. If $M=0$, then $\|B-F\|_F/\sqrt m\to0$ in probability by Section~\ref{sec:risk} and hence
 \[
  \frac{\|BZ^\top-ZB^\top\|_F}{\sqrt m} =
  \frac{\|BT^\top-TB^\top\|_F}{\sqrt m}\le
@@ -391,62 +495,81 @@ in probability. The left side has uniformly bounded fourth moments by the bound 
 \[
  \frac{2\tau(m-1)}{n}\frac{\|B\|_F^2}{m}.
 \]
-Indeed distinct rows of $Z$ are independent and the diagonal difference is zero. This mean tends in expectation to $2\tau\beta p>0$, a contradiction. Thus both variance updates $tM/(t-M)$ preserve positivity at every finite step.
+Indeed distinct rows of $Z$ are independent and the diagonal difference is zero. This mean tends in expectation to $2\tau\beta p>0$, a contradiction. Thus both variance updates $tM/(t-M)$ preserve positivity at every finite step. This completes the proof of Theorem~\ref{thm:he}.\hfill\qed
 
-\section{Robust principal component analysis}
-\begin{corollary}\label{cor:pca}
-For a Gaussian product signal of proportional rank with independent Bernoulli--Gaussian errors, as specified below, the corrected noise and signal estimates have normalized squared errors converging in probability to $r_j/p_s$ and $h_{j+1}/p$, respectively, at each fixed iteration with deterministic parameters.
-\end{corollary}
+\section{Robust principal component analysis}\label{sec:rpca}
+\subsection{The model satisfies the hypotheses}
+Take the model \eqref{eq:pca-model}. This is the Gaussian-product example of~\cite[Section V]{He} with fixed parameters. Bi-orthogonal invariance follows by left rotation of $A$ and right rotation of $B$.
 
-Take $L=\sqrt{p/r}\,AB$, with $A$ of size $m\times r$ and $B$ of size $r\times n$, all entries independent standard Gaussian, $r/m\to\gamma\in(0,1]$, $p>0$. Let $S$ be independent and iid from $(1-\rho)\delta_0+\rho\,N(0,p_s/\rho)$ for $0<\rho\le1$, $p_s>0$. This is the Gaussian-product example of~\cite[Section V]{He} with fixed parameters. Bi-orthogonal invariance follows by left rotation of $A$ and right rotation of $B$.
+Here is a direct check of the spectral hypothesis. The operator norm of $L/\sqrt n$ is bounded with probability tending to one by a fixed constant, and bounded in all fixed moment norms, by the Gaussian net argument in Section~\ref{sec:transfer} on each factor, integrating the resulting tails. For each fixed $k$, consider $T_k=m^{-1}\operatorname{Tr}((LL^\top/n)^k)$. The expectation is a finite sum over Wick pairings for each Gaussian family. Each summand is $p^k m^a r^b n^c/[m(rn)^k]$ where $a,b,c$ count free row, middle and column labels after imposing the pairing equalities. No inequalities between labels are required. All terms are nonnegative, so the uniform moment bound precludes a positive net power of $n$. Each term therefore has a limit. For the second moment of $T_k$, the pairings with no cross pair cancel the squared mean. Any cross pair joins the two closed walks in a connected quotient of at most $4k$ edges (one per pair), hence at most $4k+1$ free vertices. The denominator has order $n^{4k+2}$. Thus the variance vanishes. Tightness and the fixed operator bound with high probability give a compactly supported deterministic limiting singular law in $W_2$ in probability, by moment determinacy on compact sets. Its second moment is $p$ from $\mathbb E T_1=p$. Signal powers are uniformly integrable by the same bounds.
 
-Here is a direct check of the spectral hypothesis. The operator norm of $L/\sqrt n$ is bounded with probability tending to one by a fixed constant, and bounded in all fixed moment norms, by the Gaussian net argument in Section~4.2 on each factor, integrating the resulting tails. For each fixed $k$, consider $T_k=m^{-1}\operatorname{Tr}((LL^\top/n)^k)$. The expectation is a finite sum over Wick pairings for each Gaussian family. Each summand is $p^k m^a r^b n^c/[m(rn)^k]$ where $a,b,c$ count free row, middle and column labels after imposing the pairing equalities. No inequalities between labels are required. All terms are nonnegative, so the uniform moment bound precludes a positive net power of $n$. Each term therefore has a limit. For the second moment of $T_k$, the pairings with no cross pair cancel the squared mean. Any cross pair joins the two closed walks in a connected quotient of at most $4k$ edges (one per pair), hence at most $4k+1$ free vertices. The denominator has order $n^{4k+2}$. Thus the variance vanishes. Tightness and the fixed operator bound with high probability give a compactly supported deterministic limiting singular law in $W_2$ in probability, by moment determinacy on compact sets. Its second moment is $p$ from $\mathbb E T_1=p$. Signal powers are uniformly integrable by the same bounds.
+\subsection{Errors at a fixed iteration}
+Theorem~\ref{thm:he} gives rigorous fixed-step limits for this model with the deterministic parameters in~\cite[(2)--(10)]{He}. The joint entry law \cite[(11)]{He} at step $t$ and the correction algebra of Section~\ref{sec:substitution} give $|S-S^t|^2\to\Phi_s(h_t)=r_t$. Since $R_s^{t+1}-S=L-L^{t+1}$, the entry law at step $t+1$ gives $|L-L^{t+1}|^2\to h_{t+1}$. Dividing by $p_s$ and $p$ proves Corollary~\ref{cor:pca}(a).
 
-Consequently Theorem~\ref{thm:he} gives rigorous fixed-step limits for this model with the deterministic parameters in~\cite[(2)--(10)]{He}. More precisely, the joint entry law at two consecutive steps gives
+\subsection{The recovery regimes of He et al.}
+He et al.~\cite[Section IV and Appendix D]{He} classify the convergence of their deterministic recursion. In our notation, for $x>0$ put
 \[
- \frac{|S-S^j|^2}{p_s}\longrightarrow \frac{r_j}{p_s},
- \qquad
- \frac{|L-L^{j+1}|^2}{p}\longrightarrow \frac{h_{j+1}}{p},
+ \bar a_s(x)=\frac{M_s(p_sx)}{p_sx},\qquad
+ \bar a_L(x)=\frac{M_L(px)}{px},\qquad
+ \bar\Psi_s(x)=\frac{x\,\bar a_s(x)}{1-\bar a_s(x)}=\frac{\Phi_s(p_sx)}{p_s},
 \]
-since $R_s^{j+1}-S=L-L^{j+1}$. This proves Corollary~\ref{cor:pca}.
+the counterparts of $a_s$, $a_L$ and $\Phi_s$ for unit signal power~\cite[(16)]{He}. Let $d_L=\lim_{x\downarrow0}\bar a_L(x)$ and $d_s=\lim_{x\downarrow0}\bar a_s(x)$, so that $D=d_L+d_s$ and $\Delta_s=\sup_{x>0}\bar a_s(x)-d_s$. For the model \eqref{eq:pca-model} with $0<\gamma,\rho<1$, He et al.\ show $d_L=\gamma(1+\beta-\beta\gamma)$ and $d_s=\rho$~\cite[(53)]{He}, which gives the expressions for $D$ and $\Delta_s$ in Section~\ref{sec:pca-statement}. Their threshold~\cite[(17)]{He} is
+\begin{equation}\label{eq:zetac}
+ \zeta_c=\sup_{x>0}\frac{\bar a_L^{-1}\big(1-\bar a_s(x)\big)}{\bar\Psi_s(x)}\in[0,\infty],
+\end{equation}
+where $\bar a_L^{-1}$ extends the inverse of $\bar a_L$ on $(0,d_L)$ by $\bar a_L^{-1}(y)=0$ for $y\in[d_L,1]$ and $\bar a_L^{-1}(0)=\infty$. Their Theorem~1 states that the recursion \cite[(10)]{He} started at $h_1=p$ has $(r_t,h_t)\to(0,0)$ if and only if $\zeta>\zeta_c$, and that $\zeta_c=0$ when $D+\Delta_s\le1$, $0<\zeta_c<\infty$ when $D<1<D+\Delta_s$, and $\zeta_c=\infty$ when $D>1$. In the plane of sparsity $\rho$ and rank ratio $\gamma$ they express the conditions $D=1$ and $D+\Delta_s=1$ through the boundaries~\cite[(54)--(55)]{He}
+\[
+ \gamma_{\rm loc}(\rho;\beta)=\frac{1+\beta-\sqrt{(1-\beta)^2+4\beta\rho}}{2\beta},\qquad
+ \gamma_{\rm all}(\rho;\beta)=\frac{1+\beta-\sqrt{(1-\beta)^2+4\beta(\rho+\Delta_s(\rho))}}{2\beta}.
+\]
+The zero-error fixed point is locally attracting for $\gamma<\gamma_{\rm loc}$, recovery holds for every $\zeta>0$ when $\gamma\le\gamma_{\rm all}$, and for $\gamma_{\rm all}<\gamma<\gamma_{\rm loc}$ it requires $\zeta>\zeta_c$.
 
-\subsection{The order of limits in the recovery criterion}
-He et al.~\cite[Theorem 1 and Appendix D-C]{He} classify convergence of their deterministic recursion. Here is the consequence for the random iterates. Write
-\[
- U_{n,t}=\max\{|S-S^t|^2/p_s,\ |L-L^{t+1}|^2/p\},\qquad
- \zeta=p_s/p .
-\]
-Say the iteration recovers in the sequential limit if for every $\epsilon>0$,
-\[
- \limsup_{t\to\infty}\limsup_{n\to\infty}\Pr\{ U_{n,t}>\epsilon\}=0 .
-\]
-For $0<\gamma,\rho<1$ put
-\[
- D=\gamma(1+\beta-\beta\gamma)+\rho,\qquad
- \Delta_s=\sup_{x>0}\frac{M_s(p_s x)}{p_s x}-\rho .
-\]
-
-\begin{corollary}[Transfer of the deterministic recovery criterion]\label{cor:regime}
-Under the hypotheses of \cite[Theorem 1]{He} for this model, in particular excluding $D=1$ when $\Delta_s>0$, the following hold for the deterministic-parameter iteration of Section~2.
-\begin{itemize}
-\item If $D+\Delta_s\le1$, recovery in the sequential limit holds for every $\zeta>0$.
-\item If $D<1<D+\Delta_s$, it holds exactly for $\zeta>\zeta_c$, with the finite positive threshold of \cite[(17)]{He}.
-\item If $D>1$, it fails for every $\zeta>0$.
-\end{itemize}
-\end{corollary}
-\begin{proof}
-By Corollary~\ref{cor:pca}, for fixed $t$ we have $U_{n,t}\to u_t=\max\{r_t/p_s,h_{t+1}/p\}$ in probability. If $u_t\to0$, then for each fixed tolerance the inner limit is zero for all sufficiently large $t$. Otherwise some subsequence has $u_t>2\epsilon$ for a fixed $\epsilon>0$, so the inner limit is one along that subsequence. Thus the criterion is exactly convergence to zero of the two deterministic variances. Apply the cited theorem with the dimensions in \cite[(53)]{He}.
+\begin{proof}[Proof of Corollary~\ref{cor:pca}(b)]
+By part (a), for fixed $t$ we have $U_{n,t}\to u_t=\max\{r_t/p_s,h_{t+1}/p\}$ in probability. If $u_t\to0$, then for each fixed tolerance the inner limit is zero for all sufficiently large $t$. Otherwise some subsequence has $u_t>2\epsilon$ for a fixed $\epsilon>0$, so the inner limit is one along that subsequence. Thus the criterion is exactly convergence to zero of the two deterministic variances. Apply the cited theorem with the dimensions in \cite[(53)]{He}.
 \end{proof}
 
-The three regimes and threshold formula are due to He et al. The implication for the actual iterates uses our fixed-time comparison. The conclusion gives no uniform estimate along a prescribed sequence of growing iteration counts, no finite-sample exact recovery guarantee, and no lower bound for other algorithms. Empirical tuning, including estimation of the correction coefficients by Stein's unbiased risk estimate, is outside the theorem.
+Corollary~\ref{cor:pca} gives no uniform estimate along a prescribed sequence of growing iteration counts, no finite-sample exact recovery guarantee, and no lower bound for other algorithms.
+
+\section{Related work and open questions}\label{sec:related}
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{2.0cm}L{3.3cm}L{1.35cm}L{4.1cm}L{1.1cm}L{3.85cm}@{}}
+\toprule
+Work & Random input & State & Nonlinearities & Reused & Conclusion\\
+\midrule
+He et al.~\cite{He} & $L$ bi-orthogonally invariant plus noise $S$ with i.i.d.\ entries (Sec.~II) & $m\times n$ matrix & posterior mean; singular value shrinker (Sec.~III-A) & yes, (2)--(3) & state evolution assuming Conj.~1; its recovery regimes (Thm.~1)\\
+Jones--Pesenti~\cite{JP} & Wigner matrix (Assump.~2.1); no signal (Sec.~2) & vector & coordinatewise polynomial (Def.~4.13) & yes & tree approximation; state evolution (Thms.~4.14, 4.18)\\
+Gorini et al.~\cite{GJKP} & symmetric, strong cactus property (Thm.~1.12); punctured delocalized orthogonal (Thm.~1.6) & vector & polynomial (Def.~1.1) & yes & limits of vector diagrams; treelike AMP (Thms.~1.12, 1.13)\\
+Dudeja--Lu--Sen~\cite{DLS} & $S\Psi S$ with random signs $S$ (Def.~1) & vector & $C^1$ Lipschitz (Thm.~1); divergence-free (Thm.~2) & yes & Gaussian state evolution (Thms.~1, 2)\\
+Wang--Zhong--Fan~\cite{WZF} & generalized Wigner or invariant, symmetric or rectangular (Defs.~2.3, 2.6, 2.18, 2.20) & vector & continuous, polynomial growth, Lipschitz in the current iterate (Thm.~2.4) & yes & AMP state evolution (Thms.~2.4, 2.8, 2.21, 2.22)\\
+Lovig--Wang--Fan~\cite{LWF} & independent entries, symmetric or rectangular (Assump.~2.2, 3.2) & vector, may encode a matrix (Ex.~3.5) & nonseparable, with a bounded composition property; includes spectral maps with generic singular vectors (Prop.~2.23) & yes & universality of AMP state evolution (Thms.~2.9, 2.12, 3.3)\\
+Speicher--Wendel~\cite{SW} & symmetric orthogonally invariant (Thm.~4) & one matrix & one centered entrywise polynomial (Assump.~2) & one step & spectrum of a linear combination plus an independent GOE (Thm.~4)\\
+This paper & as in He et al.\ (Sec.~\ref{sec:model}) & $m\times n$ matrix & continuous entrywise and spectral maps of at most linear growth (Thm.~\ref{thm:general}) & yes & Gaussian equivalence at every fixed depth (Thms.~\ref{thm:he}, \ref{thm:general})\\
+\bottomrule
+\end{tabular}
+\caption{Closest results on iterations driven by one random matrix, and on Gaussian equivalence for entrywise maps. ``Reused'' means that the same random matrix enters every step. Section, theorem and definition numbers refer to each cited paper.}\label{tab:compare}
+\end{table}
+\paragraph{The conjecture and its ingredients.}
+He et al.~\cite{He} gave the iteration, the channel recursion and the conjecture. Their earlier compressive model~\cite{HMY} includes a linear sensing step and uses channel assumptions. The Gaussian reference shrinker and risk formula originate in work of Troiani et al.~\cite{Troiani}. See also Pourkamali and Macris~\cite{PM}. Section~\ref{sec:reference} derives the overlaps and risk for the specified shrinker directly. An equality with the infimum risk over all measurable estimators is unnecessary here.
+
+\paragraph{Iterations with a reused random matrix.}
+Table~\ref{tab:compare} compares the closest results. The graph approach draws on several precedents. Jones and Pesenti~\cite[Sections 4 and 5.2.2]{JP} give Gaussian and Hermite limits for vector iterations and use two-rooted diagrams for cavity messages. Gorini, Jones, Kunisky and Pesenti~\cite[Sections 3 and 6]{GJKP} develop injective graph bases, including two-root matrix polynomials, and prove universality results for vector iterations. Muca Cirone, Hamdan and Salvi~\cite[Section 2]{MCHS} represent matrix and entrywise products graphically. Our use of graphs concerns the leading terms for \emph{both} multiplications on one recursively defined family of rectangular arrays. In particular, a parallel bundle may contain cycles and is retained when it is used in a subsequent matrix multiplication. Universality for nonseparable approximate message passing includes spectral nonlinearities~\cite{LWF}. Nguyen, Lu and Sen~\cite{NLS} compare algorithms for rank-one quadratic measurements with a Gaussian design. In these settings a sensing operator enters the iteration. Here both estimators act on the residuals of a direct additive observation. We compare those residuals to the two reference channels in the absence of a separate random sensing operator.
+
+
+\paragraph{Entrywise maps of invariant matrices.}
+Traffic distributions~\cite{Male} provide another framework for products indexed by graphs. Dabo and Male~\cite{DM} study entrywise transformations of profiled matrix products. Unlike the setting of Speicher and Wendel~\cite{SW}, in the iteration here joint rotational invariance need not survive the first entrywise step. Bernard and Hruza~\cite{BH,BHadd} study closure under matrix polynomials and phase-equivariant entrywise operations in a complex structured ensemble. Our argument handles an additional independent entry prior and follows the overlaps with the original signal through the updates.
+
+\paragraph{Open questions.}
+\emph{Growing depth.} Our comparison holds at each fixed iteration as the dimension grows. The completion argument carries no rate, so it gives no estimate when the number of iterations grows with the dimension. \emph{Data-driven tuning.} He et al.'s experiments estimate the correction coefficients from data, with Stein's unbiased risk estimate for the spectral step~\cite[Section V]{He}; the parameters in our theorems are deterministic. \emph{Optimality.} We compute the risk of the specified denoisers in the reference channels and make no claim that the iteration is optimal among all estimators.
 
 \section*{Role of AI}
 AI assisted the derivations, the literature search and the exposition under the author's direction. Process-separated AI reviews checked the proofs; they are not independent expert peer review, and no independent human expert has examined the proofs. The release repository records the sources, the reviews and their dispositions.
-\begin{thebibliography}{99}
-\small
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\footnotesize
 \bibitem{BH} Denis Bernard and Ludwig Hruza. Structured random matrices and cyclic cumulants: A free probability approach. \href{https://arxiv.org/abs/2309.14315}{arXiv:2309.14315} (2023).
 \bibitem{BHadd} Denis Bernard and Ludwig Hruza. Addition to ``Structured random matrices and cyclic cumulants: A free probability approach''. \href{https://arxiv.org/abs/2505.21376}{arXiv:2505.21376} (2025).
 \bibitem{DM} Issa Dabo and Camille Male. A traffic approach for profiled Pennington-Worah matrices. \href{https://arxiv.org/abs/2409.13433}{arXiv:2409.13433} (2024).
+\bibitem{DLS} Rishabh Dudeja, Yue M. Lu and Subhabrata Sen. Universality of Approximate Message Passing with Semi-Random Matrices. \href{https://arxiv.org/abs/2204.04281}{arXiv:2204.04281} (2022).
 \bibitem{GJKP} Nicola Gorini, Chris Jones, Dmitriy Kunisky and Lucas Pesenti. Universality of first-order methods on random and deterministic matrices. \href{https://arxiv.org/abs/2604.11729}{arXiv:2604.11729} (2026).
 \bibitem{He} Zhuohang He, Qun Chen, Junjie Ma, Haochuan Zhang and Xiaojun Yuan. Extensive-Rank Matrix Denoising Under i.i.d. Non-Gaussian Noise. \href{https://arxiv.org/abs/2611.29179v1}{arXiv:2611.29179v1} (2026).
 \bibitem{HMY} Zhuohang He, Junjie Ma and Xiaojun Yuan. Improved Turbo Message Passing for Compressive Robust Principal Component Analysis: Algorithm Design and Asymptotic Analysis. \href{https://arxiv.org/abs/2412.03106}{arXiv:2412.03106} (2024).
@@ -458,6 +581,7 @@ AI assisted the derivations, the literature search and the exposition under the 
 \bibitem{PM} Farzad Pourkamali and Nicolas Macris. Rectangular Rotational Invariant Estimator for High-Rank Matrix Estimation. \href{https://arxiv.org/abs/2403.04615}{arXiv:2403.04615} (2024).
 \bibitem{SW} Roland Speicher and Alexander Wendel. Entrywise application of non-linear functions on orthogonally invariant matrices. \href{https://arxiv.org/abs/2412.06943}{arXiv:2412.06943} (2024).
 \bibitem{Troiani} Emanuele Troiani, Vittorio Erba, Florent Krzakala, Antoine Maillard and Lenka Zdeborov\'a. \href{https://proceedings.mlr.press/v190/troiani22a.html}{Optimal denoising of rotationally invariant rectangular matrices}. PMLR 190 (2022), 97--112.
+\bibitem{WZF} Tianhao Wang, Xinyi Zhong and Zhou Fan. Universality of approximate message passing algorithms and tensor networks. \href{https://arxiv.org/abs/2206.13037}{arXiv:2206.13037} (2022).
 \bibitem{MP} V. A. Marchenko and L. A. Pastur. Distribution of eigenvalues for some sets of random matrices. Mathematics of the USSR-Sbornik 1 (1967), 457--483.
 \bibitem{Mirsky} L. Mirsky. Symmetric gauge functions and unitarily invariant norms. Quarterly Journal of Mathematics 11 (1960), 50--59.
 \end{thebibliography}
