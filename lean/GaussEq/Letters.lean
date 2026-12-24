@@ -11,8 +11,10 @@ terminals. A factor is a single edge or a word. A word is a nonempty series conc
 
 The paper further requires vertex types (row/column), odd factor lengths at least three, at most one
 single-edge factor, and colors. None of these is used by the structural facts below, so the
-definitions here omit them: every letter or word of the paper is an `IsLetter` or `IsWord` here, and the
-theorems apply to it.
+definitions here omit them: every letter or word of the paper is isomorphic (by a terminal-preserving
+graph isomorphism) to an `IsLetter` or `IsWord` here, and the theorems, which are invariant under such
+isomorphisms, apply to it. The restricted classes of `GaussEq.Restricted` add back the length and
+single-edge constraints.
 -/
 
 @[expose] public section

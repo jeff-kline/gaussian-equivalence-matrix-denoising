@@ -35,13 +35,10 @@ theorem dL_mem_Ioo {β γ : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1) (hγ : 0 < γ)
   rw [← one_sub_dL] at h2
   linarith
 
-/-- **C2c.** For `0 < β ≤ 1`, `0 ≤ ρ < 1` and `0 < γ < 1`: `d_L + ρ = 1` if and only if
+/-- **C2c.** For `0 < β ≤ 1`, `0 ≤ ρ` and `γ < 1`: `d_L + ρ = 1` if and only if
 `γ = γ_loc(ρ; β)`. The other root of the quadratic is at least `(1 + β) / (2 β) ≥ 1`. -/
-theorem D_eq_one_iff {β ρ γ : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1) (hρ : 0 ≤ ρ) (hρ1 : ρ < 1)
-    (hγ : 0 < γ) (hγ1 : γ < 1) :
+theorem D_eq_one_iff {β ρ γ : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1) (hρ : 0 ≤ ρ) (hγ1 : γ < 1) :
     dL β γ + ρ = 1 ↔ γ = gammaLoc ρ β := by
-  -- `hρ1` and `hγ` are part of the paper's range but the proof does not need them.
-  have _unused := And.intro hρ1 hγ
   have hdisc : 0 ≤ (1 - β) ^ 2 + 4 * β * ρ := by positivity
   have hS := Real.sq_sqrt hdisc
   have hS0 := Real.sqrt_nonneg ((1 - β) ^ 2 + 4 * β * ρ)

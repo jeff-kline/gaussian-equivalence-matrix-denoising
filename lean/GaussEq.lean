@@ -4,5 +4,8 @@ public import GaussEq.Basic
 public import GaussEq.TwoTerminal
 public import GaussEq.Compose
 public import GaussEq.Letters
+public import GaussEq.Restricted
+public import GaussEq.Recovery
+public import GaussEq.Overlap
 public import GaussEq.Correction
 public import GaussEq.PCAAlgebra

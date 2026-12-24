@@ -11,3 +11,7 @@ import GaussEq
 #print axioms GaussEq.one_sub_dL
 #print axioms GaussEq.dL_mem_Ioo
 #print axioms GaussEq.D_eq_one_iff
+#print axioms GaussEq.IsLetterR.toIsLetter
+#print axioms GaussEq.IsWordR.toIsWord
+#print axioms GaussEq.first_letter_recovered
+#print axioms GaussEq.Overlap.exists_survivor
