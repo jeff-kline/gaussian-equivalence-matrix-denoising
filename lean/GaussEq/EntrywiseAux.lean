@@ -112,8 +112,8 @@ theorem avoid_terminal {X : TTG} (hg : Good X) (hc : Conn X) (v : X.V) :
     have e := congrArg Walk.support (p.take_spec hm)
     rw [Walk.support_append] at e
     rw [← e] at hn
-    rw [Walk.support_eq_cons (p.dropUntil v hm)] at h2
-    rcases List.mem_cons.mp h2 with h2 | h2
+    rw [Walk.mem_support_iff] at h2
+    rcases h2 with h2 | h2
     · exact hx h2
     · exact (List.nodup_append.mp hn).2.2 _ h1 _ h2 rfl
   constructor
