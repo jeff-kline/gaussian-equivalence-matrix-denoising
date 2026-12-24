@@ -19,3 +19,9 @@ import GaussEq
 #print axioms GaussEq.Overlap.concatenation_unique_survivor
 #print axioms GaussEq.Overlap.cancellation_unique_survivor
 #print axioms GaussEq.decomposition_unique
+#print axioms GaussEq.OverlapE.creation_or_removal
+#print axioms GaussEq.OverlapE.removal_disappears
+#print axioms GaussEq.posteriorMean_regular
+#print axioms GaussEq.commutator_bound
+#print axioms GaussEq.commutator_second_moment
+#print axioms GaussEq.sequential_recovery_iff
