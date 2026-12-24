@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "Private draft. The repository address is proposed. Please wait for the archived version before citing."
-title: "Gaussian equivalence for alternating spectral and entrywise denoising"
+message: "Please cite the version DOI of the release you use."
+title: "Gaussian equivalence for extensive-rank matrix denoising"
 type: software
 version: "1.0.0"
 repository-code: "https://github.com/jeff-kline/gaussian-equivalence-matrix-denoising"
