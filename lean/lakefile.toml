@@ -1,0 +1,16 @@
+name = "gauss_eq"
+version = "1.1.0"
+defaultTargets = ["GaussEq"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+# Lean and Mathlib pair of the cosine-sampling formalization (verified starter, 2026-12-22).
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "GaussEq"
