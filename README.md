@@ -67,6 +67,8 @@ Jeffery Kline directed the work and used AI in deriving, checking and writing it
 
 Jeffery Kline, *Gaussian equivalence for extensive-rank matrix denoising*, version 1.1.0, [doi:10.5281/zenodo.25603134](https://doi.org/10.5281/zenodo.25603134). All versions: [doi:10.5281/zenodo.25587257](https://doi.org/10.5281/zenodo.25587257). See the [citation metadata](CITATION.cff) and [correction policy](CORRECTIONS.md).
 
+The paper is also deposited on Hexagon as [hexagon:2612.07240](https://hexagonmath.org/abs/2612.07240) under CC BY 4.0. Hexagon does not assign DOIs, so please cite the version DOI.
+
 ## License
 
-The paper and its source are available under GPL-3.0-only. [License](LICENSE) · [Citation metadata](CITATION.cff) · [Corrections and versions](CORRECTIONS.md)
+The paper and its source are available under GPL-3.0-only. The paper itself (`paper/main.tex` and `paper/main.pdf`) is also available under CC BY 4.0. [License](LICENSE) · [Citation metadata](CITATION.cff) · [Corrections and versions](CORRECTIONS.md)

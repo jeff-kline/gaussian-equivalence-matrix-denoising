@@ -19,6 +19,8 @@
 - `make` on the extracted Zenodo archive reproduces the tagged PDF (SHA-256 155081c3f382094a8ae505f420e06a0f0535132335263c5151fed96ae1970a0e) twice, and every hash in its `MANIFEST.sha256` verifies.
 - Site entry: [jeff-kline.github.io](https://jeff-kline.github.io/#project-gaussian-equivalence-matrix-denoising), commit 497d950, deployed and read back on 24 December 2026, with the repository link and the version 1.1.0 DOI.
 
+Hexagon deposit: [hexagon:2612.07240v1](https://hexagonmath.org/abs/2612.07240), 24 December 2026, CC BY 4.0, subject math.PR with cross-lists math.IT and math.ST. Hexagon compiled it from the uploaded source, `main.tex` (byte-identical to `paper/main.tex` at commit `d0c74eb`); its text is identical to the living PDF apart from Hexagon's identifier stamp.
+
 ## Version 1.0.0
 
 This is the record for version 1.0.0 of *Gaussian equivalence for extensive-rank matrix denoising*. The repository is public at github.com/jeff-kline/gaussian-equivalence-matrix-denoising and controlled by the author. The author's dated approvals of the title, the abstract (also the README introduction) and the About line are in [audit/approved-prose-2026-12-23.md](audit/approved-prose-2026-12-23.md). The release standard is [A Public Standard for This Work](https://jeff-kline.github.io/posts/research-program/index.html).
