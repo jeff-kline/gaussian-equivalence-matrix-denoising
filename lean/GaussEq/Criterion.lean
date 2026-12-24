@@ -25,7 +25,54 @@ theorem sequential_recovery_iff {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω
     (∀ ε : ℝ, 0 < ε →
         limsup (fun t => limsup (fun n => P {ω | ε < U n t ω}) atTop) atTop = 0) ↔
       Tendsto u atTop (𝓝 0) := by
-  sorry
+  have key : ∀ t ε, 0 < ε → Tendsto (fun n => P {ω | ε ≤ ‖U n t ω - u t‖}) atTop (𝓝 0) :=
+    fun t => tendstoInMeasure_iff_norm.mp (hconv t)
+  have small : ∀ t ε, u t < ε → limsup (fun n => P {ω | ε < U n t ω}) atTop = 0 := by
+    intro t ε htε
+    refine Tendsto.limsup_eq ?_
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+      (key t (ε - u t) (sub_pos.mpr htε)) (fun n => zero_le) fun n => measure_mono fun ω hω => ?_
+    have h1 : ε < U n t ω := hω
+    change ε - u t ≤ ‖U n t ω - u t‖
+    rw [Real.norm_eq_abs]
+    exact (by linarith : ε - u t ≤ U n t ω - u t).trans (le_abs_self _)
+  have big : ∀ t ε, ε < u t → 1 ≤ limsup (fun n => P {ω | ε < U n t ω}) atTop := by
+    intro t ε htε
+    have h1 : Tendsto (fun n => 1 - P {ω | u t - ε ≤ ‖U n t ω - u t‖}) atTop (𝓝 (1 - 0)) :=
+      ENNReal.Tendsto.sub tendsto_const_nhds (key t (u t - ε) (sub_pos.mpr htε))
+        (Or.inl ENNReal.one_ne_top)
+    rw [tsub_zero] at h1
+    rw [← h1.limsup_eq]
+    refine limsup_le_limsup (Eventually.of_forall fun n => ?_)
+    have hcover : (Set.univ : Set Ω) ⊆
+        {ω | ε < U n t ω} ∪ {ω | u t - ε ≤ ‖U n t ω - u t‖} := by
+      intro ω _
+      by_cases h : ε < U n t ω
+      · exact Or.inl h
+      · refine Or.inr ?_
+        change u t - ε ≤ ‖U n t ω - u t‖
+        rw [Real.norm_eq_abs, abs_sub_comm]
+        exact (by linarith [not_lt.mp h] : u t - ε ≤ u t - U n t ω).trans (le_abs_self _)
+    have h2 := (measure_mono (μ := P) hcover).trans (measure_union_le _ _)
+    rw [measure_univ] at h2
+    exact tsub_le_iff_right.mpr h2
+  constructor
+  · intro H
+    rw [Metric.tendsto_nhds]
+    intro δ hδ
+    by_contra hcon
+    have hfreq : ∃ᶠ t in atTop, δ ≤ u t := by
+      refine (not_eventually.mp hcon).mono fun t ht => ?_
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (hu t)] at ht
+      exact not_lt.mp ht
+    have h1 : (1 : ENNReal) ≤ limsup (fun t => limsup (fun n => P {ω | δ / 2 < U n t ω}) atTop) atTop :=
+      le_limsup_of_frequently_le (hfreq.mono fun t ht => big t (δ / 2) (by linarith))
+    rw [H (δ / 2) (half_pos hδ)] at h1
+    exact absurd h1 (not_le.mpr zero_lt_one)
+  · intro H ε hε
+    have h1 : (fun t => limsup (fun n => P {ω | ε < U n t ω}) atTop) =ᶠ[atTop] fun _ => 0 :=
+      (H.eventually_lt_const hε).mono fun t ht => small t ε ht
+    rw [limsup_congr h1, limsup_const]
 
 end GaussEq
 
