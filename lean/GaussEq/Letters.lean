@@ -108,7 +108,7 @@ theorem series_separating_iff {A B : TTG} (hA : Good A) (hB : Good B)
       refine Or.inr ⟨w, ⟨⟨hw, fun hwt => h2 ?_⟩, ?_⟩, e⟩
       · subst hwt
         exact ht.symm
-      · refine (series_sep_right_iff hA hB hw).mp ?_
+      · refine (series_sep_right_iff hA hw).mp ?_
         rw [e]
         exact hsep
   · rintro (rfl | ⟨w, ⟨⟨hws, hwt⟩, hsep⟩, rfl⟩)
@@ -119,7 +119,7 @@ theorem series_separating_iff {A B : TTG} (hA : Good A) (hB : Good B)
         rw [ht] at e
         cases e
     · refine ⟨⟨fun e => ?_, fun e => hwt (seriesRight_injective A B e)⟩,
-        (series_sep_right_iff hA hB hws).mpr hsep⟩
+        (series_sep_right_iff hA hws).mpr hsep⟩
       exact hws (seriesRight_eq_inl e).1
 
 /-- **G1 (letters).** A letter has distinct terminals, every edge lies on a simple terminal-to-terminal

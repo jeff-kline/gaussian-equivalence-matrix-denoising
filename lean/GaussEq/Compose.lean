@@ -117,14 +117,12 @@ theorem support_seriesWalk {A B : TTG} (p : A.G.Walk A.s A.t) (q : B.G.Walk B.s 
       p.support.map (seriesLeftHom A B) ++ q.support.tail.map (seriesRightHom A B) := by
   refine (Walk.support_append _ _).trans ?_
   erw [Walk.support_copy, Walk.support_map, Walk.support_map, List.map_tail]
-  rfl
 
 theorem edges_seriesWalk {A B : TTG} (p : A.G.Walk A.s A.t) (q : B.G.Walk B.s B.t) :
     (seriesWalk p q).edges =
       p.edges.map (Sym2.map (seriesLeftHom A B)) ++ q.edges.map (Sym2.map (seriesRightHom A B)) := by
   refine (Walk.edges_append _ _).trans ?_
   erw [Walk.edges_copy, Walk.edges_map, Walk.edges_map]
-  rfl
 
 theorem start_notMem_tail {V : Type} {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
     (h : p.support.Nodup) : u ∉ p.support.tail := by
@@ -335,7 +333,7 @@ theorem series_project {A B : TTG} {x y : (series A B).V} (p : (series A B).G.Wa
       · exact step w hw
 
 /-- A vertex of the second part separates the composite terminals iff it separates its own. -/
-theorem series_sep_right_iff {A B : TTG} (hA : Good A) (hB : Good B) {w : B.V} (hw : w ≠ B.s) :
+theorem series_sep_right_iff {A B : TTG} (hA : Good A) {w : B.V} (hw : w ≠ B.s) :
     (∀ p : (series A B).G.Walk (series A B).s (series A B).t, seriesRight A B w ∈ p.support) ↔
       ∀ q : B.G.Walk B.s B.t, w ∈ q.support := by
   constructor
