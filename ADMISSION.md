@@ -1,6 +1,6 @@
 # Release record
 
-**Current verdict: DRAFT, not yet admitted.** Jeffery Kline, proposed version 1.0.0, 23 December 2026. The repository is local and private to the author; no tag, archive or DOI has been issued. The release standard is [A Public Standard for This Work](https://jeff-kline.github.io/posts/research-program/index.html).
+**Current verdict: DRAFT, not yet admitted.** Jeffery Kline, proposed version 1.0.0, 23 December 2026. The repository is a private GitHub repository controlled by the author (github.com/jeff-kline/gaussian-equivalence-matrix-denoising), to be made public before the tag; no tag, archive or DOI has been issued. The release standard is [A Public Standard for This Work](https://jeff-kline.github.io/posts/research-program/index.html).
 
 | Gate | Status | Evidence and next check |
 |---|---|---|
