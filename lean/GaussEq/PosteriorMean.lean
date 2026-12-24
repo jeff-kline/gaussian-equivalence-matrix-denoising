@@ -8,7 +8,8 @@ public import GaussEq.Basic
 "For scalar channel variance `h > 0`, ... `F(y) = E[s | s + √h Z = y]` for standard normal `Z` is
 continuous and has at most linear growth for *any* finite-variance prior." The posterior mean is the
 ratio of Gaussian-kernel integrals below (the normalizing constant of the kernel cancels). The theorem
-assumes only a finite first moment, which is weaker than finite variance.
+assumes only a finite first moment, which is weaker than finite variance. That this ratio is a version
+of the conditional expectation is standard and not formalized here.
 -/
 
 @[expose] public section

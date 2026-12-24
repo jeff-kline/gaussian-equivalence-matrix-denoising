@@ -223,15 +223,13 @@ theorem Overlap.concatenation_unique_survivor {C : Type} {B P : TTG} (hB : IsLet
   exact hadj.ne e.symm
 
 /-- **G3b' (cancellation).** In a cancellation exactly one shared vertex (the one mapped to the end of
-the first letter of `P`) survives. -/
+the first letter of `P`) survives. No hypothesis on `B` or `L` is needed: the isomorphism carries the
+structure used. -/
 theorem Overlap.cancellation_unique_survivor {C : Type} {B L : TTG} {Ls : List TTG}
-    (hB : IsLetterR B) (hL : IsLetterR L) (hLs : ∀ X ∈ Ls, IsLetterR X)
+    (hLs : ∀ X ∈ Ls, IsLetterR X)
     (O : Overlap B (seriesList L Ls)) (cB : Coloring C B) (cP : Coloring C (seriesList L Ls))
     (h : IsCancellation O cB cP) :
     ∃! v, O.Survives cB cP v := by
-  -- `hB` and `hL` are not needed: the isomorphism `φ` carries all the structure used.
-  have _ := hB
-  have _ := hL
   obtain ⟨φ, _, φs, hcol, hσ⟩ := h
   obtain ⟨_, _, ehom, _, enbr⟩ := firstEmb_facts L Ls fun X hX => (hLs X hX).toIsLetter.good
   have hsS : (O.σ B.s).isSome := by

@@ -135,15 +135,14 @@ theorem factorEmb_cover :
         ((dite_eq_right hv.1).trans (dite_eq_right hv.2))
 
 /-- **G4.** If every shared internal vertex of the long factor `A` disappears, then either no internal
-vertex of `A` is shared (creation) or the overlap is a removal of one whole factor isomorphic to `A`. -/
+vertex of `A` is shared (creation) or the overlap is a removal of one whole factor isomorphic to `A`.
+The length of `A` need not be odd, and the paper's restriction to at most one single-edge factor of `Q`
+is not needed. -/
 theorem OverlapE.creation_or_removal {C : Type} {A F : TTG} {Fs : List TTG} {n : ℕ}
     (hA : IsWordR A n) (hn : 3 ≤ n) (hF : IsFactorR F) (hFs : ∀ X ∈ Fs, IsFactorR X)
-    (hK2 : (F :: Fs).Pairwise (fun X Y => X = K2 → Y ≠ K2))
     (O : OverlapE A (parallelList F Fs)) (cA : Coloring C A) (cQ : Coloring C (parallelList F Fs))
     (h : ∀ v, IsInternal A v → (O.σ v).isSome → O.Disappears cA cQ v) :
     (∀ v, IsInternal A v → O.σ v = none) ∨ O.IsRemoval cA cQ := by
-  -- Unused: the single-edge restriction, since the factor found has an internal vertex.
-  have _ := hK2
   by_cases hnone : ∀ v, IsInternal A v → O.σ v = none
   · exact Or.inl hnone
   refine Or.inr ?_
@@ -298,15 +297,12 @@ theorem OverlapE.creation_or_removal {C : Type} {A F : TTG} {Fs : List TTG} {n :
   let ψ : A.G ≃g X.G := ⟨E, fun {a b} => ⟨bwd' a b, fun hab => (fwd' a b hab).1⟩⟩
   exact ⟨X, e, he, ⟨ψ, fs, ft⟩, fun a b hab => (fwd' a b hab).2, hf⟩
 
-/-- **G4'.** In a removal every internal vertex of `A` is shared and disappears. -/
-theorem OverlapE.removal_disappears {C : Type} {A F : TTG} {Fs : List TTG} {n : ℕ}
-    (hA : IsWordR A n) (hn : 3 ≤ n) (hF : IsFactorR F) (hFs : ∀ X ∈ Fs, IsFactorR X)
+/-- **G4'.** In a removal every internal vertex of `A` is shared and disappears (for any `A`). -/
+theorem OverlapE.removal_disappears {C : Type} {A F : TTG} {Fs : List TTG}
+    (hF : IsFactorR F) (hFs : ∀ X ∈ Fs, IsFactorR X)
     (O : OverlapE A (parallelList F Fs)) (cA : Coloring C A) (cQ : Coloring C (parallelList F Fs))
     (h : O.IsRemoval cA cQ) :
     ∀ v, IsInternal A v → O.Disappears cA cQ v := by
-  -- Unused: the removal pattern already gives the isomorphism onto a factor.
-  have _ := hA
-  have _ := hn
   obtain ⟨X, e, he, φ, hc, hσ⟩ := h
   have hp := he.props hF.good fun Y hY => (hFs Y hY).good
   intro v hv

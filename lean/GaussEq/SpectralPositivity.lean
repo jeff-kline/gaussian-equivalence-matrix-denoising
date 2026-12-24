@@ -11,7 +11,7 @@ Two ingredients of the argument that the spectral raw risk `M` is positive.
 `‖B Tᵀ - T Bᵀ‖_F ≤ 2 ‖T‖_op ‖B - F‖_F`. Here `K` is any bound on the operator norm of `T`.
 
 (b) "The conditional mean of its square given `B` is `2τ(m-1)/n · ‖B‖_F²/m`": for a random matrix `Z`
-whose entries are uncorrelated with common second moment `v` (Gaussian entries of variance `τ/n` in the
+whose raw second moments are `E[Z_ij Z_kl] = v` if `(i,j) = (k,l)` and `0` otherwise (Gaussian entries of variance `τ/n` in the
 paper), `E ‖B Zᵀ - Z Bᵀ‖_F² = 2 v (m - 1) ‖B‖_F²`. Only second moments are used.
 -/
 

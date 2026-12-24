@@ -16,7 +16,7 @@ namespace GaussEq
 open SimpleGraph
 
 /-- Every vertex is connected to the first terminal. -/
-def Conn (X : TTG) : Prop := ∀ v, X.G.Reachable X.s v
+def EConn (X : TTG) : Prop := ∀ v, X.G.Reachable X.s v
 
 /-- The interior is connected: a property invariant along edges between internal vertices is shared by
 all internal vertices. -/
@@ -24,7 +24,7 @@ def IntConn (X : TTG) : Prop :=
   ∀ P : X.V → Prop, (∀ a b, X.G.Adj a b → IsInternal X a → IsInternal X b → (P a ↔ P b)) →
     ∀ a b, IsInternal X a → IsInternal X b → P a → P b
 
-theorem conn_K2 : Conn K2 := by
+theorem econn_K2 : EConn K2 := by
   intro v
   have hadj : K2.G.Adj false true := by
     change (⊤ : SimpleGraph Bool).Adj false true
@@ -34,7 +34,7 @@ theorem conn_K2 : Conn K2 := by
   · exact Reachable.refl _
   · exact hadj.reachable
 
-theorem conn_series {A B : TTG} (hA : Conn A) (hB : Conn B) : Conn (series A B) := by
+theorem econn_series {A B : TTG} (hA : EConn A) (hB : EConn B) : EConn (series A B) := by
   intro v
   rcases v with a | w
   · exact (hA a).map (seriesLeftHom A B)
@@ -45,8 +45,8 @@ theorem conn_series {A B : TTG} (hA : Conn A) (hB : Conn B) : Conn (series A B) 
     rw [seriesRight_s, seriesRight_of_ne A B w.2] at h2
     exact h1.trans h2
 
-theorem conn_parallel {A B : TTG} (hA : Conn A) (hB : Conn B) (hne : A.s ≠ A.t) :
-    Conn (parallel A B) := by
+theorem econn_parallel {A B : TTG} (hA : EConn A) (hB : EConn B) (hne : A.s ≠ A.t) :
+    EConn (parallel A B) := by
   intro v
   rcases v with a | w
   · exact (hA a).map (parallelLeftHom A B)
@@ -57,38 +57,38 @@ theorem conn_parallel {A B : TTG} (hA : Conn A) (hB : Conn B) (hne : A.s ≠ A.t
     rw [parallelRight_s, e] at h2
     exact h2
 
-theorem conn_parallelList :
-    ∀ (Fs : List TTG) (F : TTG), Good F → Conn F → (∀ X ∈ Fs, Good X) → (∀ X ∈ Fs, Conn X) →
-      Conn (parallelList F Fs)
+theorem econn_parallelList :
+    ∀ (Fs : List TTG) (F : TTG), Good F → EConn F → (∀ X ∈ Fs, Good X) → (∀ X ∈ Fs, EConn X) →
+      EConn (parallelList F Fs)
   | [], _, _, hF, _, _ => hF
   | G :: rest, _, hg, hF, hgs, hFs =>
-    conn_parallel hF (conn_parallelList rest G (hgs G List.mem_cons_self) (hFs G List.mem_cons_self)
+    econn_parallel hF (econn_parallelList rest G (hgs G List.mem_cons_self) (hFs G List.mem_cons_self)
       (fun X hX => hgs X (List.mem_cons_of_mem _ hX))
       (fun X hX => hFs X (List.mem_cons_of_mem _ hX))) hg.ne
 
-theorem conn_seriesList :
-    ∀ (Ls : List TTG) (L : TTG), Conn L → (∀ X ∈ Ls, Conn X) → Conn (seriesList L Ls)
+theorem econn_seriesList :
+    ∀ (Ls : List TTG) (L : TTG), EConn L → (∀ X ∈ Ls, EConn X) → EConn (seriesList L Ls)
   | [], _, hL, _ => hL
   | M :: rest, _, hL, hLs =>
-    conn_series hL (conn_seriesList rest M (hLs M List.mem_cons_self)
+    econn_series hL (econn_seriesList rest M (hLs M List.mem_cons_self)
       fun X hX => hLs X (List.mem_cons_of_mem _ hX))
 
-theorem IsLetter.conn {X : TTG} (h : IsLetter X) : Conn X := by
-  refine IsLetter.rec (motive_1 := fun X _ => Conn X) (motive_2 := fun X _ => Conn X)
-    (motive_3 := fun X _ => Conn X) ?_ ?_ ?_ ?_ ?_ h
-  · exact conn_K2
+theorem IsLetter.econn {X : TTG} (h : IsLetter X) : EConn X := by
+  refine IsLetter.rec (motive_1 := fun X _ => EConn X) (motive_2 := fun X _ => EConn X)
+    (motive_3 := fun X _ => EConn X) ?_ ?_ ?_ ?_ ?_ h
+  · exact econn_K2
   · intro F G Fs hF hG hFs ihF ihG ihFs
-    exact conn_parallel ihF
-      (conn_parallelList Fs G hG.good ihG (fun Y hY => (hFs Y hY).good) ihFs) hF.good.ne
-  · exact conn_K2
+    exact econn_parallel ihF
+      (econn_parallelList Fs G hG.good ihG (fun Y hY => (hFs Y hY).good) ihFs) hF.good.ne
+  · exact econn_K2
   · intro X _ ih
     exact ih
   · intro L Ls _ _ ihL ihLs
-    exact conn_seriesList Ls L ihL ihLs
+    exact econn_seriesList Ls L ihL ihLs
 
 /-- A vertex other than `s` reaches `t` avoiding `s`, and a vertex other than `t` reaches `s` avoiding
 `t`. -/
-theorem avoid_terminal {X : TTG} (hg : Good X) (hc : Conn X) (v : X.V) :
+theorem avoid_terminal {X : TTG} (hg : Good X) (hc : EConn X) (v : X.V) :
     (v ≠ X.s → ∃ p : X.G.Walk v X.t, X.s ∉ p.support) ∧
       (v ≠ X.t → ∃ p : X.G.Walk v X.s, X.t ∉ p.support) := by
   classical
@@ -137,7 +137,7 @@ theorem iff_along_walk {V W : Type} {H : SimpleGraph V} {G : SimpleGraph W} (f :
       (hp _ (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ p.start_mem_support))).trans
       (ih fun x hx => hp x (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ hx))
 
-theorem series_long {A B : TTG} (hA : Good A) (hAc : Conn A) (hB : Good B) (hBc : Conn B) :
+theorem series_long {A B : TTG} (hA : Good A) (hAc : EConn A) (hB : Good B) (hBc : EConn B) :
     IntConn (series A B) ∧ ¬ (series A B).G.Adj (series A B).s (series A B).t := by
   have ht : (series A B).t = Sum.inr ⟨B.t, hB.ne.symm⟩ := seriesRight_of_ne A B hB.ne.symm
   have hs : ∀ b : B.V, seriesRight A B b ≠ (series A B).s := by
@@ -194,7 +194,7 @@ theorem IsWordR.long {X : TTG} {n : ℕ} (h : IsWordR X n) (hn : 2 ≤ n) :
         (hLs Y (List.mem_cons_of_mem _ hY)).toIsLetter
       exact series_long hL'.good hL'.conn
         (good_seriesList rest M hM.good fun Y hY => (hrest Y hY).good)
-        (conn_seriesList rest M hM.conn fun Y hY => (hrest Y hY).conn)
+        (econn_seriesList rest M hM.econn fun Y hY => (hrest Y hY).conn)
 
 theorem IsFactorR.good {X : TTG} (h : IsFactorR X) : Good X := by
   cases h with
