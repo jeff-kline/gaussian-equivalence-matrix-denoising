@@ -1,8 +1,8 @@
 # Release record
 
-**Current verdict: ADMITTED for version 1.0.0.** Version 1.1.0 is a release candidate and is not yet admitted. Version 1.0.0 was admitted 23 December 2026 (Chicago). Jeffery Kline. Admission is a release decision, not peer review or a certificate of correctness. Independent human expert review remains outstanding.
+**Current verdict: ADMITTED for version 1.1.0.** Version 1.1.0 was admitted 24 December 2026 (Chicago). Version 1.0.0 was admitted 23 December 2026 (Chicago). Jeffery Kline. Admission is a release decision, not peer review or a certificate of correctness. Independent human expert review remains outstanding.
 
-## Version 1.1.0 (release candidate)
+## Version 1.1.0
 
 24 December 2026. Version 1.1.0 adds a Lean 4 formalization with Mathlib in `lean/` of parts of the proofs. No theorem, proof or other mathematical statement of the paper changed. The author's dated approvals of the new sentences on the formalization (the abstract sentence, the README table and its bullets, the "Formal verification" bullet of *What is new*, the paper's *Formal verification* section and the credit to earlier formalizations) are in [audit/approved-prose-2026-12-24.md](audit/approved-prose-2026-12-24.md).
 
@@ -10,7 +10,14 @@
 | --- | --- | --- |
 | P1 · Prior work and attribution | PARTIAL, as for version 1.0.0. The rescan of 24 December 2026 found no proof or claimed proof of He et al.'s Conjecture 1 (the Semantic Scholar citation search was rate-limited and is logged as not performed). It found three earlier Lean formalizations of nearby material, which the formalization here does not use; the README and the paper now credit them. | [Rescan report](audit/reports/p1-rescan-v1.1.0-2026-12-24.md) |
 | A1 · Claims and verification | PASS: the third round of the cold check of every sentence that mentions Lean found no must-fix item; its two should-fix items were resolved ([report](audit/lean-prose-check.md)) | Statement-fidelity audits of the Lean statements at three stages: [R1](audit/lean-fidelity-R1.md), [R2](audit/lean-fidelity-R2.md), [R3](audit/lean-fidelity-R3.md). Cold check of the sentences on Lean: [report](audit/lean-prose-check.md). |
-| R1 · Reproduction and archive | pending: tag, archive and DOI. The candidate commit d7d086e passed the strict Lean CI, [run 51570047159](https://github.com/jeff-kline/gaussian-equivalence-matrix-denoising/actions/runs/51570047159): no warnings, no `sorry`, 25 axiom-report lines with only the standard axioms, and a report byte-identical to `evidence/lean-axioms.txt`. Two builds of the paper, also from a clean `git archive` extraction, gave identical PDFs. | `make lean` and the pinned axiom report `evidence/lean-axioms.txt`; see [Verification](VERIFICATION.md). |
+| R1 · Reproduction and archive | PASS. The candidate commit d7d086e passed the strict Lean CI, [run 51570047159](https://github.com/jeff-kline/gaussian-equivalence-matrix-denoising/actions/runs/51570047159): no warnings, no `sorry`, 25 axiom-report lines with only the standard axioms, and a report byte-identical to `evidence/lean-axioms.txt`. The tagged commit 79ca5f2 adds only this record to it and leaves `lean/` unchanged. Two builds of the paper, also from a clean `git archive` extraction and from the Zenodo archive, gave identical PDFs. Tag, archive and DOI: see Publication below. | `make lean` and the pinned axiom report `evidence/lean-axioms.txt`; see [Verification](VERIFICATION.md). |
+
+**Publication of version 1.1.0.**
+- GitHub published v1.1.0 on 24 December 2026. The annotated tag `v1.1.0` (tag object 5ead524, tagger the author's GitHub noreply identity) points to commit 79ca5f2902aea884a7d5e416dd259d42f4906aad. [Release](https://github.com/jeff-kline/gaussian-equivalence-matrix-denoising/releases/tag/v1.1.0)
+- Zenodo record 25603134: version DOI [10.5281/zenodo.25603134](https://doi.org/10.5281/zenodo.25603134), all versions [10.5281/zenodo.25587257](https://doi.org/10.5281/zenodo.25587257). Title, creator, version v1.1.0, license GPL-3.0 and resource type match; the DOI resolves. Zenodo dates the record 24 December 2026.
+- The Zenodo file `jeff-kline/gaussian-equivalence-matrix-denoising-v1.1.0.zip` (595116 bytes, MD5 908aa59bbd817733d21261f6d7ec35a0, SHA-256 e6a0f9f402f31fe1ea8c71d003f90f02f2bfc42f4a7ace2d13ef530b5cfa8fb4) is byte-identical to the GitHub `zipball/v1.1.0` downloaded twice and pinned before the release. As a secondary check, `git archive v1.1.0` (zip, 593556 bytes) gave identical bytes twice; it is not expected to equal the provider zipball.
+- `make` on the extracted Zenodo archive reproduces the tagged PDF (SHA-256 155081c3f382094a8ae505f420e06a0f0535132335263c5151fed96ae1970a0e) twice, and every hash in its `MANIFEST.sha256` verifies.
+- Site entry: [jeff-kline.github.io](https://jeff-kline.github.io/#project-gaussian-equivalence-matrix-denoising), commit 497d950, deployed and read back on 24 December 2026, with the repository link and the version 1.1.0 DOI.
 
 ## Version 1.0.0
 

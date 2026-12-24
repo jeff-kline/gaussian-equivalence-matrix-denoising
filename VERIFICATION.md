@@ -19,8 +19,8 @@ Run `make lean` to build the formalization in `lean/` (Lean v4.36.0, Mathlib pin
 
 | File | SHA-256 |
 |---|---|
-| paper/main.pdf (version 1.1.0 candidate) | 155081c3f382094a8ae505f420e06a0f0535132335263c5151fed96ae1970a0e |
-| paper/main.pdf (version 1.0.0 living copy, with the version DOI) | 8f04d269155af90519e91820b31249b353b0daa6b7b0163afd6d019573140963 |
+| paper/main.pdf at tag `v1.1.0` | 155081c3f382094a8ae505f420e06a0f0535132335263c5151fed96ae1970a0e |
+| paper/main.pdf (living copy, with the version 1.1.0 DOI) | 7d5859562e749137f4d39fc4fddf8a0b2e107be892fed55c0d3b6970305cffd6 |
 | paper/main.pdf at tag `v1.0.0` | 3e1f47a827a11da7adadcf8b63ae640265017812e4855ac97e828cc6934658ea |
 
 A clean `git archive v1.0.0` extraction rebuilt the tagged PDF with the pinned hash.
