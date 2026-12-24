@@ -15,4 +15,4 @@ The build is deterministic: two consecutive builds of the candidate produced byt
 
 | File | SHA-256 |
 |---|---|
-| paper/main.pdf | 4b9a9a1b7916f490dc924480ac36a04bc3f9f48c7f7f910229a2adf55583a114 |
+| paper/main.pdf | 5a6c2340dea7a71efe518e986c5b25e80c1d08211ae3687ff69c308a01bdda0d |
