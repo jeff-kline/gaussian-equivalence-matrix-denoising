@@ -4,7 +4,7 @@
 
 | Gate | Status | Evidence and next check |
 |---|---|---|
-| P1. Prior work | PARTIAL | [Search record](audit/P1-SEARCH-LOG.md), Section 8 and Table 1 of the paper. GitHub code searches for arXiv:2611.29179 on 23 December 2026 returned only paper feeds and a catalogue; none of the logged GitHub searches found a proof. Rescan within 7 days before the tag. |
+| P1. Prior work | PARTIAL | [Search record](audit/P1-SEARCH-LOG.md), Section 8 and Table 1 of the paper. GitHub code searches for arXiv:2611.29179 on 23 December 2026 returned only paper feeds and a catalogue; none of the logged GitHub searches found a proof. The pre-publication rescan of 24 December 2026 (02:47 UTC) found nothing that changes the finding; repeat it if the tag is more than 7 days later. |
 | A1. Claims and evidence | PARTIAL | [Examinations and checks](audit/exams/README.md). The author approved the title on 23 December 2026 and the current abstract later the same day, replacing an earlier approved version. A final cold claims check covered the README and records; the new abstract has its own cold check. |
 | R1. Release and stewardship | PARTIAL | Local TeX, PDF, license, citation metadata, build instructions and correction policy. No public repository, tag, archive, verified DOI or site entry. |
 

@@ -38,3 +38,14 @@ The arXiv Atom queries below restricted first submission dates to 22 November th
 - A workspace text search over previous project and literature folders, including 36 source or clone directories, used the identifier and phrases for Gaussian equivalence, orthogonal approximate message passing, extensive-rank denoising and orthogonal entrywise nonlinearities. Hits included earlier reviews and archived index entries. This excluded binary formats and did not establish any additional priority claim.
 
 The attribution is bounded by this record. Recheck the source version, forward citations, author lists, AI-math listings and repositories immediately before any public release.
+
+## Pre-publication rescan · 24 December 2026, 02:47 UTC
+
+- arXiv: the record of [arXiv:2611.29179](https://arxiv.org/abs/2611.29179) still shows only v1 (22 November). The Atom query `abs:"matrix denoising" AND (abs:"state evolution" OR abs:"Gaussian equivalence")`, newest first, returned only the source.
+- Citing works: [OpenAlex](https://api.openalex.org/works?filter=cites:W7239414933&select=id,title,publication_date) returned zero. The Semantic Scholar citations request was rate-limited: NOT PERFORMED.
+- GitHub code searches (limit 100): `2611.29179`; `"Gaussian equivalence" OAMP`; `He Chen Ma Zhang Yuan "matrix denoising"`; `"extensive-rank matrix denoising"`. Hits were the Open Lemma catalogue entry, daily arXiv feeds and digests, bibliographies and unrelated data files; none contains a proof. GitHub repository searches for `extensive-rank denoising` and `gaussian equivalence denoising` returned nothing.
+- Hexagon: all 6749 December 2026 listings visible on the monthly pages (through 2612.06945) and the all-submissions RSS feed (50 items, 01:08–02:38 UTC on 24 December). A title screen for denoising, message passing, state evolution, Gaussian equivalence, robust PCA, rotational invariance, spiked models, shrinkage and singular values found no work on this problem.
+- aiXiv: `matrix denoising Gaussian equivalence` returned zero.
+- Zenodo: `"extensive-rank" denoising` and `"Gaussian equivalence" denoising` returned only unrelated image-denoising records.
+
+**Rescan finding.** Nothing found changes the finding above.
