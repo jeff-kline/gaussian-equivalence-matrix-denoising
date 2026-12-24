@@ -40,6 +40,8 @@ theorem dL_mem_Ioo {β γ : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1) (hγ : 0 < γ)
 theorem D_eq_one_iff {β ρ γ : ℝ} (hβ : 0 < β) (hβ1 : β ≤ 1) (hρ : 0 ≤ ρ) (hρ1 : ρ < 1)
     (hγ : 0 < γ) (hγ1 : γ < 1) :
     dL β γ + ρ = 1 ↔ γ = gammaLoc ρ β := by
+  -- `hρ1` and `hγ` are part of the paper's range but the proof does not need them.
+  have _unused := And.intro hρ1 hγ
   have hdisc : 0 ≤ (1 - β) ^ 2 + 4 * β * ρ := by positivity
   have hS := Real.sq_sqrt hdisc
   have hS0 := Real.sqrt_nonneg ((1 - β) ^ 2 + 4 * β * ρ)

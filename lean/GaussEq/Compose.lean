@@ -32,10 +32,10 @@ theorem imageGraph_adj_intro {V W : Type} {f : V → W} {G : SimpleGraph V} (hf 
   rw [imageGraph, fromRel_adj]
   exact ⟨fun e => h.ne (hf e), Or.inl ⟨a, b, h, rfl, rfl⟩⟩
 
-theorem seriesRight_s (A B : TTG) : seriesRight A B B.s = Sum.inl A.t := dif_pos rfl
+theorem seriesRight_s (A B : TTG) : seriesRight A B B.s = Sum.inl A.t := dite_eq_left rfl
 
 theorem seriesRight_of_ne (A B : TTG) {v : B.V} (h : v ≠ B.s) :
-    seriesRight A B v = Sum.inr ⟨v, h⟩ := dif_neg h
+    seriesRight A B v = Sum.inr ⟨v, h⟩ := dite_eq_right h
 
 theorem seriesRight_eq_inl {A B : TTG} {b : B.V} {a : A.V} (h : seriesRight A B b = Sum.inl a) :
     b = B.s ∧ a = A.t := by
@@ -57,20 +57,20 @@ theorem seriesRight_injective (A B : TTG) : Function.Injective (seriesRight A B)
     · rw [seriesRight_of_ne A B hw] at h
       exact congrArg Subtype.val (Sum.inr.inj h)
 
-theorem parallelRight_s (A B : TTG) : parallelRight A B B.s = Sum.inl A.s := dif_pos rfl
+theorem parallelRight_s (A B : TTG) : parallelRight A B B.s = Sum.inl A.s := dite_eq_left rfl
 
 theorem parallelRight_t (A B : TTG) (h : B.s ≠ B.t) : parallelRight A B B.t = Sum.inl A.t := by
-  rw [parallelRight, dif_neg h.symm, dif_pos rfl]
+  rw [parallelRight, dite_eq_right h.symm, dite_eq_left rfl]
 
 theorem parallelRight_eq_inl {A B : TTG} {b : B.V} {a : A.V} (h : parallelRight A B b = Sum.inl a) :
     (b = B.s ∧ a = A.s) ∨ (b = B.t ∧ a = A.t) := by
   by_cases h1 : b = B.s
-  · rw [parallelRight, dif_pos h1] at h
+  · rw [parallelRight, dite_eq_left h1] at h
     exact Or.inl ⟨h1, (Sum.inl.inj h).symm⟩
   · by_cases h2 : b = B.t
-    · rw [parallelRight, dif_neg h1, dif_pos h2] at h
+    · rw [parallelRight, dite_eq_right h1, dite_eq_left h2] at h
       exact Or.inr ⟨h2, (Sum.inl.inj h).symm⟩
-    · rw [parallelRight, dif_neg h1, dif_neg h2] at h
+    · rw [parallelRight, dite_eq_right h1, dite_eq_right h2] at h
       cases h
 
 theorem parallelRight_injective (A B : TTG) (hA : A.s ≠ A.t) :
@@ -84,9 +84,9 @@ theorem parallelRight_injective (A B : TTG) (hA : A.s ≠ A.t) :
     · rw [h1, parallelRight_s]
       simp [g]
     · by_cases h2 : v = B.t
-      · rw [parallelRight, dif_neg h1, dif_pos h2, h2]
+      · rw [parallelRight, dite_eq_right h1, dite_eq_left h2, h2]
         simp [g, hA.symm]
-      · rw [parallelRight, dif_neg h1, dif_neg h2]
+      · rw [parallelRight, dite_eq_right h1, dite_eq_right h2]
         rfl
   exact Function.LeftInverse.injective hg
 
@@ -109,18 +109,30 @@ noncomputable def parallelRightHom (A B : TTG) (hA : A.s ≠ A.t) : B.G →g (pa
 /-- Concatenation of terminal walks in a series composition. -/
 noncomputable def seriesWalk {A B : TTG} (p : A.G.Walk A.s A.t) (q : B.G.Walk B.s B.t) :
     (series A B).G.Walk (series A B).s (series A B).t :=
-  (p.map (seriesLeftHom A B)).append ((q.map (seriesRightHom A B)).copy (seriesRight_s A B) rfl)
+  (p.map (seriesLeftHom A B)).append ((q.map (seriesRightHom A B)).copy
+    (seriesRight_s A B : seriesRightHom A B B.s = seriesLeftHom A B A.t) rfl)
 
 theorem support_seriesWalk {A B : TTG} (p : A.G.Walk A.s A.t) (q : B.G.Walk B.s B.t) :
     (seriesWalk p q).support =
       p.support.map (seriesLeftHom A B) ++ q.support.tail.map (seriesRightHom A B) := by
-  rw [seriesWalk, Walk.support_append, Walk.support_copy, Walk.support_map, Walk.support_map,
-    List.map_tail]
+  refine (Walk.support_append _ _).trans ?_
+  erw [Walk.support_copy, Walk.support_map, Walk.support_map, List.map_tail]
+  rfl
 
 theorem edges_seriesWalk {A B : TTG} (p : A.G.Walk A.s A.t) (q : B.G.Walk B.s B.t) :
     (seriesWalk p q).edges =
       p.edges.map (Sym2.map (seriesLeftHom A B)) ++ q.edges.map (Sym2.map (seriesRightHom A B)) := by
-  rw [seriesWalk, Walk.edges_append, Walk.edges_copy, Walk.edges_map, Walk.edges_map]
+  refine (Walk.edges_append _ _).trans ?_
+  erw [Walk.edges_copy, Walk.edges_map, Walk.edges_map]
+  rfl
+
+theorem start_notMem_tail {V : Type} {G : SimpleGraph V} {u v : V} (p : G.Walk u v)
+    (h : p.support.Nodup) : u ∉ p.support.tail := by
+  cases p with
+  | nil => simp
+  | cons _ r =>
+    rw [Walk.support_cons] at h
+    exact (List.nodup_cons.mp h).1
 
 theorem isPath_seriesWalk {A B : TTG} {p : A.G.Walk A.s A.t} {q : B.G.Walk B.s B.t}
     (hp : p.IsPath) (hq : q.IsPath) : (seriesWalk p q).IsPath := by
@@ -132,10 +144,8 @@ theorem isPath_seriesWalk {A B : TTG} {p : A.G.Walk A.s A.t} {q : B.G.Walk B.s B
   obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
   obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hy
   have hbs : b = B.s := (seriesRight_eq_inl (a := a) hxy.symm).1
-  have hn := hq.support_nodup
-  rw [q.support_eq_cons] at hn
   rw [hbs] at hb
-  exact (List.nodup_cons.mp hn).1 hb
+  exact start_notMem_tail q hq.support_nodup hb
 
 theorem good_series {A B : TTG} (hA : Good A) (hB : Good B) : Good (series A B) := by
   obtain ⟨p₀, hp₀⟩ := hA.reach.exists_isPath
@@ -179,17 +189,20 @@ theorem good_parallel {A B : TTG} (hA : Good A) (hB : Good B) : Good (parallel A
     · obtain ⟨a, b, hab, rfl, rfl⟩ := imageGraph_adj_elim h
       obtain ⟨p, hp, hpe⟩ := hA.edges s(a, b) hab
       have hL : Function.Injective (parallelLeftHom A B) := fun _ _ h => Sum.inl.inj h
-      refine ⟨parallelWalkLeft p, Walk.map_isPath_of_injective hL hp, ?_⟩
-      rw [parallelWalkLeft, Walk.edges_map]
+      refine ⟨parallelWalkLeft p, Walk.IsPath.map hL hp, ?_⟩
+      unfold parallelWalkLeft
+      erw [Walk.edges_map]
       exact List.mem_map.mpr ⟨_, hpe, rfl⟩
     · obtain ⟨a, b, hab, rfl, rfl⟩ := imageGraph_adj_elim h
       obtain ⟨q, hq, hqe⟩ := hB.edges s(a, b) hab
       have hR : Function.Injective (parallelRightHom A B hA.ne) :=
         parallelRight_injective A B hA.ne
       refine ⟨parallelWalkRight hA.ne hB.ne q, ?_, ?_⟩
-      · rw [parallelWalkRight, Walk.isPath_copy]
-        exact Walk.map_isPath_of_injective hR hq
-      · rw [parallelWalkRight, Walk.edges_copy, Walk.edges_map]
+      · unfold parallelWalkRight
+        erw [Walk.isPath_copy]
+        exact Walk.IsPath.map hR hq
+      · unfold parallelWalkRight
+        erw [Walk.edges_copy, Walk.edges_map]
         exact List.mem_map.mpr ⟨_, hqe, rfl⟩
 
 theorem good_K2 : Good K2 := by
@@ -230,13 +243,15 @@ theorem parallel_avoid {A B : TTG} (hA : Good A) (hB : Good B) (v : (parallel A 
   obtain ⟨q⟩ := hB.reach
   rcases v with a | w
   · refine ⟨parallelWalkRight hA.ne hB.ne q, fun h => ?_⟩
-    rw [parallelWalkRight, Walk.support_copy, Walk.support_map] at h
+    unfold parallelWalkRight at h
+    erw [Walk.support_copy, Walk.support_map] at h
     obtain ⟨b, _, hb⟩ := List.mem_map.mp h
     rcases parallelRight_eq_inl (a := a) hb with ⟨_, e⟩ | ⟨_, e⟩
     · exact hs (by rw [e]; rfl)
     · exact ht (by rw [e]; rfl)
   · refine ⟨parallelWalkLeft p, fun h => ?_⟩
-    rw [parallelWalkLeft, Walk.support_map] at h
+    unfold parallelWalkLeft at h
+    erw [Walk.support_map] at h
     obtain ⟨a, _, ha⟩ := List.mem_map.mp h
     cases ha
 
