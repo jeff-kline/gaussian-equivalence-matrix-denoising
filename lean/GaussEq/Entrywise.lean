@@ -270,7 +270,8 @@ theorem OverlapE.creation_or_removal {C : Type} {A F : TTG} {Fs : List TTG} {n :
     intro a b ha hab
     obtain ⟨_, w, hw, _, hQe⟩ := hdis a (f a) (fint' a ha) (hf a)
     have ew : w = e (f a) := Option.some.inj (hw.symm.trans (hf a))
-    obtain ⟨_, a₁, b₁, ha₁, hb₁, hA₁, _⟩ := hQe (e (f b)) (ew.symm ▸ hp.adj _ _ hab)
+    subst ew
+    obtain ⟨_, a₁, b₁, ha₁, hb₁, hA₁, _⟩ := hQe (e (f b)) (hp.adj _ _ hab)
     have e1 : a₁ = a := O.inj a₁ a _ ha₁ (hf a)
     have e2 : b₁ = b := O.inj b₁ b _ hb₁ (hf b)
     rw [e1, e2] at hA₁
