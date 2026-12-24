@@ -53,13 +53,12 @@ def Survives (v : B.V) : Prop := (O.σ v).isSome ∧ ¬ O.Disappears cB cP v
 
 end Overlap
 
-/-- **G3a.** In every overlap of a restricted letter with a restricted word, some shared vertex survives
-(paper: "At least one shared vertex does not disappear."). -/
-theorem Overlap.exists_survivor {C : Type} {B P : TTG} {n : ℕ} (hB : IsLetterR B) (hP : IsWordR P n)
+/-- **G3a.** In every overlap of a restricted letter with a word, some shared vertex survives (paper: "At
+least one shared vertex does not disappear."). Only the connectivity of the letter is used, so `P` may be
+any two-terminal graph. -/
+theorem Overlap.exists_survivor {C : Type} {B P : TTG} (hB : IsLetterR B)
     (O : Overlap B P) (cB : Coloring C B) (cP : Coloring C P) :
     ∃ v, O.Survives cB cP v := by
-  -- `hP` is part of the paper's setting, but the argument only uses the connectivity of `B`.
-  have _ := hP
   by_contra h
   have hdis : ∀ v, (O.σ v).isSome → O.Disappears cB cP v := fun v hv =>
     by_contra fun hn => h ⟨v, hv, hn⟩
