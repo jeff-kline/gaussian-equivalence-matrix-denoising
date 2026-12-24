@@ -162,8 +162,9 @@ theorem restrict_graphIso {V V' W W' : Type} {G : SimpleGraph V} {G' : SimpleGra
     i'.injective (by rw [← hα (β a'), ← hβ a', φ.apply_symm_apply])
   have adj : ∀ a b, G'.Adj (α a) (α b) ↔ G.Adj a b := fun a b => by
     rw [← i'.map_adj_iff, ← hα a, ← hα b, φ.map_adj_iff, i.map_adj_iff]
-  exact ⟨{ toFun := α, invFun := β, left_inv := left, right_inv := right,
-    map_rel_iff' := fun {a b} => adj a b }, fun a => (hα a).symm⟩
+  let E : V ≃ V' := ⟨α, β, left, right⟩
+  let ψ : G ≃g G' := ⟨E, fun {a b} => adj a b⟩
+  exact ⟨ψ, fun a => (hα a).symm⟩
 
 /-- A walk from the first part all of whose edges are first-part edges stays in the first part. -/
 theorem support_left_of_edges {A B : TTG} {x y : (series A B).V}
