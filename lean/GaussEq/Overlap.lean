@@ -58,6 +58,8 @@ end Overlap
 theorem Overlap.exists_survivor {C : Type} {B P : TTG} {n : ℕ} (hB : IsLetterR B) (hP : IsWordR P n)
     (O : Overlap B P) (cB : Coloring C B) (cP : Coloring C P) :
     ∃ v, O.Survives cB cP v := by
+  -- `hP` is part of the paper's setting, but the argument only uses the connectivity of `B`.
+  have _ := hP
   by_contra h
   have hdis : ∀ v, (O.σ v).isSome → O.Disappears cB cP v := fun v hv =>
     by_contra fun hn => h ⟨v, hv, hn⟩
