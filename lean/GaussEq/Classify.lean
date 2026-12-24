@@ -6,9 +6,8 @@ public import GaussEq.ClassifyAux
 /-!
 # Overlaps with exactly one survivor (paper, Section 3.4, "Matrix product", rule (ii))
 
-The paper: "Equality requires the letter to be shared either at the join alone, which is the
-concatenation, or whole and paired onto `P`'s first letter, reversed: by Lemma 1 the shared part is then
-all of `B`. This happens exactly when `P = B* Q`."
+The paper's argument ends: "Otherwise `x` is a separating vertex, and the copy, having no internal
+separator, is exactly the first letter in reverse."
 
 For a letter `B` and a word `P = seriesList L Ls` with first letter `L`, G3b says that an overlap with
 exactly one surviving shared vertex is either the concatenation (only the join shared) or the

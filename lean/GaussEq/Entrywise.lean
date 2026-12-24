@@ -16,8 +16,8 @@ there. Otherwise no internal vertex is shared. This gives exactly creation and r
 
 G4 states this classification; G4' that the removal pattern indeed has every shared internal vertex
 disappearing (for creation this is vacuous). Vertex types are omitted, and every eligible shared edge is
-paired, as in `GaussEq.Overlap`. The empty scalar graph (no factors) is not covered; there only the
-terminals can be shared.
+paired, as in `GaussEq.Overlap`. G4₀ covers the empty scalar graph (terminals and no edges), where only
+the terminals can be shared, so every overlap is a creation.
 -/
 
 @[expose] public section
@@ -133,6 +133,26 @@ theorem factorEmb_cover :
         FactorEmb.tail F G rest e he, List.mem_cons_of_mem _ hX, hx, ?_⟩
       exact (congrArg (parallelRight F (parallelList G rest)) hxv).trans
         ((dite_eq_right hv.1).trans (dite_eq_right hv.2))
+
+/-- The empty scalar graph: two distinct terminals and no edges. -/
+def emptyScalar : TTG where
+  V := Bool
+  G := ⊥
+  s := false
+  t := true
+
+/-- **G4₀.** In an entrywise product with the empty scalar graph no internal vertex of `A` is shared
+(creation). -/
+theorem OverlapE.empty_creation {A : TTG} (O : OverlapE A emptyScalar) :
+    ∀ v, IsInternal A v → O.σ v = none := by
+  intro v hv
+  cases h : O.σ v with
+  | none => rfl
+  | some w =>
+    exfalso
+    cases w
+    · exact hv.1 (O.inj v A.s false h O.map_s)
+    · exact hv.2 (O.inj v A.t true h O.map_t)
 
 /-- **G4.** If every shared internal vertex of the long factor `A` disappears, then either no internal
 vertex of `A` is shared (creation) or the overlap is a removal of one whole factor isomorphic to `A`.
