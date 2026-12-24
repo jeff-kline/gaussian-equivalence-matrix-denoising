@@ -1,5 +1,7 @@
 # Proof review · 23 December 2026
 
+> **Note (23 December 2026).** This record describes reviews of an earlier draft. Its section numbers refer to that draft; in the released paper, draft 4.1 and 5.1 are 3.3 and 5.2, draft 4.2 is 5.1, draft 5.3 is 5.4, and draft 3.3 is 3.4. The later examinations are indexed in [exams/README.md](exams/README.md).
+
 This record describes AI-assisted mathematical checks. Different models may share errors. A human expert has yet to review the paper.
 
 ## What was checked
