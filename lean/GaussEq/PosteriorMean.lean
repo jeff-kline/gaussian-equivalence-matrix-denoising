@@ -76,7 +76,7 @@ theorem posteriorMean_regular (μ : Measure ℝ) [IsProbabilityMeasure μ] (hμ 
       exact Set.mem_iUnion.mpr ⟨n, abs_le.mp hn⟩
     have ht := tendsto_measure_iUnion_atTop (μ := μ) hmono
     rw [hU, measure_univ] at ht
-    exact (ht.eventually_const_lt (ENNReal.inv_lt_one.mpr one_lt_two)).exists
+    exact (ht.eventually (eventually_gt_nhds (ENNReal.inv_lt_one.mpr one_lt_two))).exists
   set A : ℝ := (n : ℝ) with hA
   have hA0 : 0 ≤ A := Nat.cast_nonneg n
   have hc : (1 / 2 : ℝ) ≤ μ.real (Set.Icc (-A) A) := by
@@ -125,7 +125,7 @@ theorem posteriorMean_regular (μ : Measure ℝ) [IsProbabilityMeasure μ] (hμ 
   have hN : ‖∫ s, s * k y s ∂μ‖ ≤ (2 * |y| + A) * (∫ s, k y s ∂μ) + M * e := by
     have h1 : Integrable (fun s => (2 * |y| + A) * k y s) μ := (hIk y).const_mul _
     have h2 : Integrable (fun s => ‖id s‖ * e) μ := hμ.norm.mul_const e
-    refine (norm_integral_le_of_norm_le (h1.add h2) (Filter.Eventually.of_forall hpt)).trans_eq ?_
+    refine (norm_integral_le_of_norm_le (h1.add' h2) (Filter.Eventually.of_forall hpt)).trans_eq ?_
     rw [integral_add h1 h2, integral_const_mul, integral_mul_const]
   have hMe : M * e ≤ 2 * M * (∫ s, k y s ∂μ) := by
     have := mul_le_mul_of_nonneg_left hDe (mul_nonneg zero_le_two hM0)

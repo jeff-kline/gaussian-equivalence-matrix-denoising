@@ -71,7 +71,7 @@ theorem sequential_recovery_iff {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω
     exact absurd h1 (not_le.mpr zero_lt_one)
   · intro H ε hε
     have h1 : (fun t => limsup (fun n => P {ω | ε < U n t ω}) atTop) =ᶠ[atTop] fun _ => 0 :=
-      (H.eventually_lt_const hε).mono fun t ht => small t ε ht
+      (H.eventually (eventually_lt_nhds hε)).mono fun t ht => small t ε ht
     rw [limsup_congr h1, limsup_const]
 
 end GaussEq

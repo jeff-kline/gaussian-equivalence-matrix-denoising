@@ -99,16 +99,16 @@ theorem commutator_second_moment {Ω : Type} [MeasurableSpace Ω] {P : Measure �
     · subst hjl
       by_cases hik : i = k
       · subst hik
-        rw [if_pos (show i = i ∧ j = j from ⟨rfl, rfl⟩), if_pos (show j = j from rfl),
-          if_pos (show i = i from rfl)]
+        rw [ite_eq_left (show i = i ∧ j = j from ⟨rfl, rfl⟩), ite_eq_left (show j = j from rfl),
+          ite_eq_left (show i = i from rfl)]
         ring
       · have hki : ¬ k = i := Ne.symm hik
-        rw [if_pos (show k = k ∧ j = j from ⟨rfl, rfl⟩),
-          if_neg (show ¬(k = i ∧ j = j) from fun h => hki h.1),
-          if_neg (show ¬(i = k ∧ j = j) from fun h => hik h.1),
-          if_pos (show i = i ∧ j = j from ⟨rfl, rfl⟩), if_pos (show j = j from rfl), if_neg hik]
+        rw [ite_eq_left (show k = k ∧ j = j from ⟨rfl, rfl⟩),
+          ite_eq_right (show ¬(k = i ∧ j = j) from fun h => hki h.1),
+          ite_eq_right (show ¬(i = k ∧ j = j) from fun h => hik h.1),
+          ite_eq_left (show i = i ∧ j = j from ⟨rfl, rfl⟩), ite_eq_left (show j = j from rfl), ite_eq_right hik]
         ring
-    · simp only [hjl, and_false, if_false]
+    · simp only [hjl, and_false, ite_false]
       ring
   have hsum : (fun ω => frobSq (B * (Z ω)ᵀ - Z ω * Bᵀ)) = fun ω => ∑ i, ∑ k, ∑ j, ∑ l,
       (B i j * Z ω k j - Z ω i j * B k j) * (B i l * Z ω k l - Z ω i l * B k l) := by
@@ -129,7 +129,7 @@ theorem commutator_second_moment {Ω : Type} [MeasurableSpace Ω] {P : Measure �
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [integral_finsetSum _ fun l _ => (hterm i k j l).1]
     simp only [(hterm i k j _).2]
-    rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _)]
   have h1 : ∑ i : Fin m, ∑ _k : Fin m, ∑ j, B i j ^ 2 = (m : ℝ) * frobSq B := by
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     rw [frobSq, Finset.mul_sum]
@@ -141,10 +141,9 @@ theorem commutator_second_moment {Ω : Type} [MeasurableSpace Ω] {P : Measure �
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _), sq]
+    rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_univ _), sq]
   rw [hval]
   simp only [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-  simp only [← Finset.mul_sum] at h3 ⊢
   rw [h1, h2, h3]
   ring
 
