@@ -248,10 +248,12 @@ theorem iso_left_maps {A B A' B' : TTG} (hA : IsLetter A) (hA' : IsLetter A') (h
   refine support_left_of_edges q A'.G.edgeSet ⟨A'.s, rfl⟩ (fun d hd => ?_) _ hqa
   exact ((first_letter_recovered A' B' hA' hB').2 d).mp ⟨q, hq, hd⟩
 
-/-- A terminal isomorphism of two words splits into one of the first letters and one of the rest. -/
-theorem iso_split {A B A' B' : TTG} (hA : IsLetter A) (hB : IsWord B) (hA' : IsLetter A')
+/-- The restrictions of a terminal isomorphism of two words, with their explicit action. -/
+theorem iso_split_maps {A B A' B' : TTG} (hA : IsLetter A) (hB : IsWord B) (hA' : IsLetter A')
     (hB' : IsWord B') (e : TTG.Iso (series A B) (series A' B')) :
-    Nonempty (TTG.Iso A A') ∧ Nonempty (TTG.Iso B B') := by
+    ∃ (ψ : TTG.Iso A A') (χ : TTG.Iso B B'),
+      (∀ a, e.φ (seriesLeftHom A B a) = seriesLeftHom A' B' (ψ.φ a)) ∧
+      ∀ b, e.φ (seriesRight A B b) = seriesRight A' B' (χ.φ b) := by
   have hj := iso_first_join hA hB hA' hB' e
   have hj' : e.symm.φ (seriesLeftHom A' B' A'.t) = seriesLeftHom A B A.t := by
     rw [← hj]
@@ -288,7 +290,7 @@ theorem iso_split {A B A' B' : TTG} (hA : IsLetter A) (hB : IsWord B) (hA' : IsL
       · exact ⟨w, (seriesRight_of_ne A B hw).symm⟩
   obtain ⟨ψ, hψ⟩ := restrict_graphIso e.φ (seriesLeftEmb A B) (seriesLeftEmb A' B') hl hl'
   obtain ⟨χ, hχ⟩ := restrict_graphIso e.φ (seriesRightEmb A B) (seriesRightEmb A' B') hr hr'
-  refine ⟨⟨⟨ψ, ?_, ?_⟩⟩, ⟨⟨χ, ?_, ?_⟩⟩⟩
+  refine ⟨⟨ψ, ?_, ?_⟩, ⟨χ, ?_, ?_⟩, fun a => (hψ a).symm, fun b => (hχ b).symm⟩
   · exact (seriesLeftEmb A' B').injective ((hψ A.s).trans e.map_s)
   · exact (seriesLeftEmb A' B').injective ((hψ A.t).trans hj)
   · refine (seriesRightEmb A' B').injective ((hχ B.s).trans ?_)
@@ -296,6 +298,13 @@ theorem iso_split {A B A' B' : TTG} (hA : IsLetter A) (hB : IsWord B) (hA' : IsL
     rw [seriesRight_s, seriesRight_s]
     exact hj
   · exact (seriesRightEmb A' B').injective ((hχ B.t).trans e.map_t)
+
+/-- A terminal isomorphism of two words splits into one of the first letters and one of the rest. -/
+theorem iso_split {A B A' B' : TTG} (hA : IsLetter A) (hB : IsWord B) (hA' : IsLetter A')
+    (hB' : IsWord B') (e : TTG.Iso (series A B) (series A' B')) :
+    Nonempty (TTG.Iso A A') ∧ Nonempty (TTG.Iso B B') := by
+  obtain ⟨ψ, χ, _⟩ := iso_split_maps hA hB hA' hB' e
+  exact ⟨⟨ψ⟩, ⟨χ⟩⟩
 
 /-- **G2c.** The letters of a word, in order, are determined up to terminal-preserving isomorphism. -/
 theorem decomposition_unique {L L' : TTG} {Ls Ls' : List TTG}
@@ -340,7 +349,7 @@ theorem iso_split_compatible {A B A' B' : TTG} (hA : IsLetter A) (hB : IsWord B)
     ∃ (ψ : TTG.Iso A A') (χ : TTG.Iso B B'),
       (∀ a, e.φ (Sum.inl a) = Sum.inl (ψ.φ a)) ∧
       ∀ b, e.φ (seriesRight A B b) = seriesRight A' B' (χ.φ b) := by
-  sorry
+  exact iso_split_maps hA hB hA' hB' e
 
 end GaussEq
 
