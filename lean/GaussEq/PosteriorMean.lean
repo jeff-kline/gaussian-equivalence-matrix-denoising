@@ -76,7 +76,7 @@ theorem posteriorMean_regular (μ : Measure ℝ) [IsProbabilityMeasure μ] (hμ 
       exact Set.mem_iUnion.mpr ⟨n, abs_le.mp hn⟩
     have ht := tendsto_measure_iUnion_atTop (μ := μ) hmono
     rw [hU, measure_univ] at ht
-    exact (ht.eventually (eventually_gt_nhds (ENNReal.inv_lt_one.mpr one_lt_two))).exists
+    exact (ht.eventually (eventually_gt_nhds (ENNReal.inv_lt_one.mpr ENNReal.one_lt_two))).exists
   set A : ℝ := (n : ℝ) with hA
   have hA0 : 0 ≤ A := Nat.cast_nonneg n
   have hc : (1 / 2 : ℝ) ≤ μ.real (Set.Icc (-A) A) := by
